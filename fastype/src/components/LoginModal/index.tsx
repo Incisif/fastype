@@ -19,14 +19,15 @@ type LoginModalProps = {
 };
 
 const Content = styled.div`
-  position: absolute;
+  position: fixed;
   z-index: 99;
   display: flex;
   flex-direction: column;
   top: 50%;
   left: 50%;
-  width: 500px;
-  height: 620px;
+  width: min(500px, 100vw - 24px);
+  height: min(660px, 100vh - 24px);
+  overflow-y: auto;
   background-color: var(--surface-color);
   backdrop-filter: blur(18px);
   transform: translate(-50%, -50%);
@@ -69,7 +70,7 @@ const FormWrapper = styled.div`
   justify-content: space-around;
   align-items: center;
   color: var(--grey-color);
-  padding: 0 3rem;
+  padding: 0 clamp(0.25rem, 6vw, 3rem);
 `;
 
 const StyledForm = styled.form`
@@ -119,10 +120,8 @@ const ForgotPasswordLink = styled.button`
   margin-top: 0.5rem;
 `;
 const StyledSignUpLink = styled.a`
-  position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: center;
+  margin: 1.2rem 0 1rem;
   text-decoration: none;
   font-size: 1rem;
   cursor: pointer;

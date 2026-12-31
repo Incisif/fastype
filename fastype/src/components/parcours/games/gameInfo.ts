@@ -1,0 +1,60 @@
+import { GameKind, Lesson } from "../../../features/parcours/lessons";
+import { getProgress, KeyCounts, LessonResult } from "../../../features/parcours/progress";
+import { shuffle } from "../../../features/parcours/stats";
+
+export const GAME_INFO: Record<GameKind, { title: string; rule: string }> = {
+  ballons: { title: "Montgolfières", rule: "Tape le mot d'un ballon avant qu'il ne s'envole." },
+  etoiles: { title: "Étoiles filantes", rule: "Tape chaque touche avant que son étoile ne touche le sol." },
+  memoire: { title: "Mémoire", rule: "Regarde le mot, il disparaît, puis tape-le." },
+  course: { title: "La course", rule: "Tape le texte pour pédaler. Arrive avant le lièvre !" },
+};
+
+export interface GameProps {
+  lesson: Lesson;
+  onEnd: (result: LessonResult) => void;
+  onBack: () => void;
+}
+
+export const prefersStill = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** Vitesse de départ d'un jeu : celle des 5 derniers textes, au moins l'objectif du chapitre. */
+export const startingSpeed = (goal: number) => {
+  const last = getProgress().sessions.filter((s) => !s.game && s.accuracy >= 80).slice(-5);
+  const mean = last.reduce((sum, s) => sum + s.speed, 0) / (last.length || 1);
+  return Math.min(90, Math.max(goal, 0.9 * mean));
+};
+
+/** Mélange la liste et la répète jusqu'à la longueur voulue, sans doublon de suite. */
+export const repeatShuffled = (list: string[], length: number) => {
+  const out: string[] = [];
+  while (out.length < length) {
+    const next = shuffle(list);
+    if (next.length > 1 && next[0] === out[out.length - 1]) next.push(next.shift() as string);
+    out.push(...next);
+  }
+  return out.slice(0, length);
+};
+
+/** Compte les frappes justes et ratées d'un jeu. */
+export const createTally = () => {
+  const keys: KeyCounts = {};
+  let ok = 0;
+  let bad = 0;
+  return {
+    hit(char: string) {
+      (keys[char] ??= [0, 0])[0]++;
+      ok++;
+    },
+    miss(char: string | undefined) {
+      if (char) (keys[char] ??= [0, 0])[1]++;
+      bad++;
+    },
+    result: (seconds: number) => ({
+      keys,
+      seconds,
+      accuracy: ok + bad ? Math.floor((100 * ok) / (ok + bad)) : 0,
+      speed: Math.round((12 * ok) / Math.max(0.5, seconds)),
+    }),
+  };
+};

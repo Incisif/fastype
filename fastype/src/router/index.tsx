@@ -1,5 +1,7 @@
-import React, { Suspense } from 'react';
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import React, { Suspense, useLayoutEffect } from "react";
+import {
+  BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType,
+} from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
@@ -7,18 +9,37 @@ import ProtectedRoute from "./ProtectedRoute";
 
 // Importations dynamiques
 const Home = React.lazy(() => import("../pages/Home"));
+const Parcours = React.lazy(() => import("../pages/Parcours"));
+const Lesson = React.lazy(() => import("../pages/Lesson"));
+const Level = React.lazy(() => import("../pages/Level"));
+const Progress = React.lazy(() => import("../pages/Progress"));
 const Training = React.lazy(() => import("../pages/Training"));
 const About = React.lazy(() => import("../pages/About"));
 const Contact = React.lazy(() => import("../pages/Contact"));
 const Results = React.lazy(() => import("../pages/Results"));
 
+// Une nouvelle page s'ouvre en haut. Le bouton « retour » garde sa position.
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useLayoutEffect(() => {
+    if (type !== "POP") window.scrollTo(0, 0);
+  }, [pathname, type]);
+  return null;
+};
+
 const Router: React.FC = () => {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Header />
       <Suspense fallback={<div>Chargement...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/parcours" element={<Parcours />} />
+          <Route path="/parcours/:number" element={<Lesson />} />
+          <Route path="/niveau" element={<Level />} />
+          <Route path="/progres" element={<Progress />} />
           <Route
             path="/training"
             element={<ProtectedRoute component={Training} />}

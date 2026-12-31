@@ -6,7 +6,8 @@ import { device } from "../../styles/breakpoints";
 
 
 const FooterContent = styled.div`
-  width: 100vw;
+  --font-family: var(--font-parcours);
+  width: 100%;
   height: 12.5rem;
   display: flex;
   align-items: center;
