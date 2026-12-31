@@ -1,12 +1,11 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import { faGithub, faLinkedin, faTwitter } from '@fortawesome/free-brands-svg-icons';
+import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { device } from "../../styles/breakpoints";
 
 
-const FooterContent = styled.div`
-  --font-family: var(--font-parcours);
+const FooterContent = styled.footer`
   width: 100%;
   height: 12.5rem;
   display: flex;
@@ -25,9 +24,10 @@ max-width: 1228px;
   
 `;
 const LinksWrapper = styled.div`
-  gap: 10px;
+  gap: 2px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   width: max-content;
   margin-right: 10rem;
   @media ${device.sm} {
@@ -35,18 +35,17 @@ const LinksWrapper = styled.div`
   }
 `;
 const FooterLinks = styled(Link)`
-  font-family: var(--font-family);
+  padding: 5px 0;
   color: var(--white-color);
-  cursor: pointer;
 `;
 const ExternalLink = styled.a`
-  font-family: var(--font-family);
+  padding: 5px 0;
   color: var(--white-color);
 `;
 const IconWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 2px;
 `;
 const Icon = styled(FontAwesomeIcon)`
   color: var(--white-color);
@@ -55,7 +54,6 @@ const Icon = styled(FontAwesomeIcon)`
   cursor: pointer;
 `;
 const Title = styled.h2`
-  font-family: var(--font-family);
   color: var(--white-color);
   font-size: 1.2rem;
   font-weight: 500;
@@ -74,18 +72,18 @@ const Footer: React.FC = () => {
           </ExternalLink>
         </LinksWrapper>
         <IconWrapper>
-          <Title>Suivez-moi en ligne</Title>
+          <Title>Suis-moi en ligne</Title>
           <ExternalLink href="https://github.com/Incisif/fastype">
             <Icon icon={faGithub} />
-            Github
+            GitHub
           </ExternalLink>
           <ExternalLink href="https://www.linkedin.com/in/emmanuel-desmortreux-1223a5257/">
             <Icon icon={faLinkedin} />
-            Linkedin
+            LinkedIn
           </ExternalLink>
-          <ExternalLink href="https://twitter.com/_Emdodj">
-            <Icon icon={faTwitter} />
-            Twitter
+          <ExternalLink href="https://x.com/_Emdodj">
+            <Icon icon={faXTwitter} />
+            X
           </ExternalLink>
         </IconWrapper>
       </ContentWrapper>

@@ -54,6 +54,7 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
   const shown = active === null ? null : points[Math.min(active, last)];
   const shownX = active === null ? 0 : x(Math.min(active, last));
 
+  const showGoal = goal !== undefined && goal <= max;
   return (
     <div className="chart" ref={host}>
       <svg
@@ -75,11 +76,8 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
             <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end">{Math.round(tick)}</text>
           </g>
         ))}
-        {goal !== undefined && goal <= max && (
-          <>
-            <path d={`M${LEFT} ${y(goal)}H${width - RIGHT}`} stroke="#7b8aa3" strokeDasharray="4 5" />
-            <text className="goal" x={LEFT + 4} y={y(goal) + 17}>objectif {goal}</text>
-          </>
+        {showGoal && (
+          <path d={`M${LEFT} ${y(goal)}H${width - RIGHT}`} stroke="#7b8aa3" strokeDasharray="4 5" />
         )}
         <path
           d={points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join("")}
@@ -89,6 +87,7 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+        {showGoal && <text className="goal" x={LEFT + 4} y={y(goal) + 17}>objectif {goal}</text>}
         <circle cx={x(last)} cy={y(points[last].value)} r="5" fill={color} stroke="#fff" strokeWidth="2" />
         <text className="end" x={x(last) + 10} y={y(points[last].value) + 5}>
           {points[last].value}{unit === "%" && " %"}

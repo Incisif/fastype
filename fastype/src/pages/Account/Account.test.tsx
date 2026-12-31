@@ -9,7 +9,7 @@ import Account from "./index";
 const signOut = jest.fn(() => Promise.resolve());
 jest.mock("firebase/compat/app", () => ({
   __esModule: true,
-  default: { auth: () => ({ signOut }) },
+  default: { apps: [{}], auth: () => ({ signOut }) },
 }));
 jest.mock("firebase/compat/auth", () => ({}));
 jest.mock("../../api/client", () => ({

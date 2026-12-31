@@ -4,7 +4,6 @@ import { Provider } from "react-redux";
 import { store } from "./store/store.ts";
 import { startSync } from "./features/parcours/sync";
 import App from "./App";
-import "./fonts/font.css";
 import "./styles/main.css";
 import "./styles/reset.css";
 

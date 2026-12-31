@@ -19,11 +19,25 @@ const seo = (): Plugin => {
       if (!html.includes(MARK)) throw new Error(`index.html doit contenir ${MARK}`);
       return html.replace(MARK, () => home);
     },
-    writeBundle: () => {
+    writeBundle: (_, bundle) => {
+      // La page demandée se charge avec le reste, sans attendre le script principal.
+      const preload = (source?: string) => {
+        const chunk = Object.values(bundle).find(
+          (item) => item.type === 'chunk' && source && item.facadeModuleId?.endsWith(source)
+        );
+        if (!chunk || chunk.type !== 'chunk') {
+          if (source) throw new Error(`Page introuvable dans le build : ${source}`);
+          return '';
+        }
+        return [chunk.fileName, ...chunk.imports]
+          .filter((file) => !(bundle[file]?.type === 'chunk' && (bundle[file] as { isEntry: boolean }).isEntry))
+          .map((file) => `\n    <link rel="modulepreload" crossorigin href="/${file}">`)
+          .join('');
+      };
       const html = readFileSync(resolve(outDir, 'index.html'), 'utf8');
       if (!html.includes(home)) throw new Error('Balises de page introuvables dans index.html');
-      for (const page of [...PUBLIC_PAGES.slice(1), APP_PAGE]) {
-        writeFileSync(resolve(outDir, page.file), html.replace(home, () => renderMeta(page)));
+      for (const page of [...PUBLIC_PAGES, APP_PAGE]) {
+        writeFileSync(resolve(outDir, page.file), html.replace(home, () => renderMeta(page) + preload(page.source)));
       }
       writeFileSync(resolve(outDir, 'sitemap.xml'), renderSitemap());
     },

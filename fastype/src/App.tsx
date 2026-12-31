@@ -1,14 +1,9 @@
-import React, { useEffect } from 'react';
-import { initFirebase } from './firebaseConfig';  
+import React from 'react';
 import Router from "./router";
 import ErrorScreen from "./components/ErrorScreen";
 
 
 const App: React.FunctionComponent = () => {
-  useEffect(() => {
-    initFirebase();
-  }, []);
-
   return (
     <ErrorScreen>
       <Router />

@@ -16,4 +16,5 @@ export const initFirebase = () => {
   if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
   }
+  return firebase;
 };

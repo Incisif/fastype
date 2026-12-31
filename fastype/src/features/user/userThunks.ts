@@ -1,13 +1,13 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { RootState } from "../../store/store";
-import firebase from "firebase/compat/app";
-import "firebase/compat/auth";
+import type Firebase from "firebase/compat/app";
+import { loadFirebase } from "../../api/firebase";
 import { ApiError, apiFetch } from "../../api/client";
 import { getAuthErrorMessage, getErrorCode } from "./authErrors";
 import { forgetAccount } from "../parcours/progress";
 import { logout, type User } from "./userSlice";
 
-const setPersistence = (rememberMe: boolean) =>
+const setPersistence = (firebase: typeof Firebase, rememberMe: boolean) =>
   firebase
     .auth()
     .setPersistence(
@@ -21,7 +21,7 @@ const storeUser = (user: User, rememberMe: boolean) => {
   storage.setItem("user", JSON.stringify(user));
 };
 
-const toUser = (user: firebase.User, signInMethod: string): User => {
+const toUser = (user: Firebase.User, signInMethod: string): User => {
   const [firstName, ...lastName] = user.displayName?.split(" ") ?? [];
   return {
     uid: user.uid,
@@ -71,7 +71,8 @@ export const loginUserThunk = createAsyncThunk(
     const { rememberMe } = (getState() as RootState).login;
 
     try {
-      await setPersistence(rememberMe);
+      const firebase = await loadFirebase();
+      await setPersistence(firebase, rememberMe);
       const { user } = await firebase
         .auth()
         .signInWithEmailAndPassword(credentials.email, credentials.password);
@@ -92,6 +93,7 @@ export const resetPasswordThunk = createAsyncThunk(
   "auth/resetPassword",
   async (email: string, { rejectWithValue }) => {
     try {
+      const firebase = await loadFirebase();
       await firebase.auth().sendPasswordResetEmail(email);
     } catch (error) {
       // Don't reveal whether an account exists for this address.
@@ -107,6 +109,7 @@ export const logoutUserThunk = createAsyncThunk(
   "auth/logout",
   async (_, { rejectWithValue, dispatch }) => {
     try {
+      const firebase = await loadFirebase();
       await firebase.auth().signOut();
 
       // Ici, déclencher l'action 'logout' pour réinitialiser l'état Redux
@@ -137,7 +140,7 @@ export const deleteAccountThunk = createAsyncThunk(
       );
     }
     // Le compte n'existe plus : ce navigateur l'oublie, même si Firebase répond mal.
-    await firebase.auth().signOut().catch(() => undefined);
+    await loadFirebase().then((firebase) => firebase.auth().signOut()).catch(() => undefined);
     dispatch(logout());
     forgetAccount(uid);
   }
@@ -161,7 +164,8 @@ export const googleSignInThunk = createAsyncThunk(
     const { rememberMe } = (getState() as RootState).login;
 
     try {
-      await setPersistence(rememberMe);
+      const firebase = await loadFirebase();
+      await setPersistence(firebase, rememberMe);
       const provider = new firebase.auth.GoogleAuthProvider();
       const { user } = await firebase.auth().signInWithPopup(provider);
       if (!user?.email) return rejectWithValue("Échec de la connexion Google");
