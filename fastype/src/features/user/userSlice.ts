@@ -28,10 +28,23 @@ const setError = (state: LoginState, payload: unknown, fallback: string) => {
   state.isError = true;
 };
 
+const isUser = (value: unknown): value is User =>
+  typeof value === "object" && value !== null && "uid" in value && typeof value.uid === "string";
+
+/** L'utilisateur gardé dans le navigateur. Une donnée illisible compte comme « pas connecté ». */
+export const readStoredUser = (): User | null => {
+  try {
+    const user: unknown = JSON.parse(
+      localStorage.getItem("user") ?? sessionStorage.getItem("user") ?? "null"
+    );
+    return isUser(user) ? user : null;
+  } catch {
+    return null;
+  }
+};
+
 const initialState: LoginState = {
-  user: JSON.parse(
-    localStorage.getItem("user") ?? sessionStorage.getItem("user") ?? "null"
-  ),
+  user: readStoredUser(),
   message: null,
   rememberMe: false,
   isError: false,

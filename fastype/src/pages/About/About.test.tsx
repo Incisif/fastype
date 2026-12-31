@@ -19,7 +19,7 @@ describe("Pages d'information", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("À propos de Fastype");
     expect(screen.getByText(/120 leçons en 8 chapitres/)).toBeInTheDocument();
     expect(screen.getByText("Voir le parcours")).toHaveAttribute("href", "/");
-    expect(screen.getByText("contacte-moi")).toHaveAttribute("href", "/contact");
+    expect(screen.getByText("me le demander")).toHaveAttribute("href", "/contact");
   });
 
   test("Contact donne un moyen privé et un moyen public", () => {

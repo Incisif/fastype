@@ -93,6 +93,9 @@ const DropDown: React.FC<{ isOpen: boolean; toggleDropdown: () => void }> = ({
           <StyledLink to="/results" onClick={toggleDropdown}>
             Mes entraînements
           </StyledLink>
+          <StyledLink to="/compte" onClick={toggleDropdown}>
+            Mon compte
+          </StyledLink>
           <StyledOptions onClick={handleLogout}>Déconnexion</StyledOptions>
         </DropDownContent>
       )}
