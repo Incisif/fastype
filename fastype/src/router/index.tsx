@@ -4,7 +4,6 @@ import {
 } from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
-import ConsentBanner from "../components/ConsentBanner";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -55,7 +54,6 @@ const Router: React.FC = () => {
         </Routes>
       </Suspense>
       <Footer />
-      <ConsentBanner />
     </BrowserRouter>
   );
 };

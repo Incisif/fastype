@@ -36,10 +36,7 @@ const About = () => (
             Avec un compte, Fastype garde ton nom, ton adresse e-mail et tes résultats, pour que tu les retrouves sur
             tous tes appareils. Pour les faire supprimer, <Link to="/contact">contacte-moi</Link>.
           </p>
-          <p>
-            Si tu l'acceptes, un outil de Google peut mesurer les visites. Ton choix est gardé six mois dans ton
-            navigateur, et tu peux le changer avec « Mesure des visites », en bas de page.
-          </p>
+          <p>Fastype ne mesure pas les visites et n'affiche pas de publicité.</p>
         </section>
 
         <section className="panel">
