@@ -1,5 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { loginUserThunk, googleSignInThunk } from "./userThunks";
+import {
+  createUserThunk,
+  googleSignInThunk,
+  loginUserThunk,
+  resetPasswordThunk,
+} from "./userThunks";
 
 export interface User {
   uid: string | null;
@@ -15,7 +20,13 @@ export interface LoginState {
   user: User | null;
   rememberMe: boolean;
   message: string | null;
+  isError?: boolean;
 }
+
+const setError = (state: LoginState, payload: unknown, fallback: string) => {
+  state.message = typeof payload === "string" ? payload : fallback;
+  state.isError = true;
+};
 
 const initialState: LoginState = {
   user: JSON.parse(
@@ -23,6 +34,7 @@ const initialState: LoginState = {
   ),
   message: null,
   rememberMe: false,
+  isError: false,
 };
 
 export const loginSlice = createSlice({
@@ -49,28 +61,32 @@ export const loginSlice = createSlice({
     builder
       .addCase(loginUserThunk.fulfilled, (state, action) => {
         state.user = action.payload;
-
         state.message = "Connexion réussie !";
+        state.isError = false;
       })
       .addCase(googleSignInThunk.fulfilled, (state, action) => {
         state.user = action.payload;
         state.message = "Connexion Google réussie !";
+        state.isError = false;
+      })
+      .addCase(resetPasswordThunk.fulfilled, (state) => {
+        state.message =
+          "Si un compte existe avec cet email, un lien vient d'être envoyé";
+        state.isError = false;
       })
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.user = null;
-
-        state.message =
-          typeof action.payload === "string"
-            ? action.payload
-            : "Échec de la connexion";
+        setError(state, action.payload, "Échec de la connexion");
       })
       .addCase(googleSignInThunk.rejected, (state, action) => {
         state.user = null;
-
-        state.message =
-          typeof action.payload === "string"
-            ? action.payload
-            : "Échec de la connexion Google";
+        setError(state, action.payload, "Échec de la connexion Google");
+      })
+      .addCase(createUserThunk.rejected, (state, action) => {
+        setError(state, action.payload, "Échec de l'inscription");
+      })
+      .addCase(resetPasswordThunk.rejected, (state, action) => {
+        setError(state, action.payload, "L'email n'a pas pu être envoyé");
       });
   },
 });

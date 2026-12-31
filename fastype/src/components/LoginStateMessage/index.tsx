@@ -4,32 +4,37 @@ import { RootState } from "../../store/store";
 import { clearMessage } from "../../features/user/userSlice"; // Importez votre action de nettoyage
 import styled from "styled-components";
 
-const MessageContainer = styled.div`
+const MessageContainer = styled.div<{ $isError: boolean }>`
   position: fixed; 
   right: 1rem;
   top: 1rem;
-  color: #19d4ac;
+  color: ${(props) => (props.$isError ? "#c62828" : "#19d4ac")};
   background-color: white;
   border-radius: 5px;
   padding: 1rem;
-  border: 1px solid #19d4ac;
+  border: 1px solid;
   z-index: 100;
 `;
 
 const LoginStateMessage = () => {
   const dispatch = useDispatch();
   const loginState = useSelector((state: RootState) => state.login.message);
+  const isError = useSelector((state: RootState) => !!state.login.isError);
 
   useEffect(() => {
     if (loginState) {
       const timer = setTimeout(() => {
         dispatch(clearMessage());
-      }, 2000);
+      }, isError ? 5000 : 2000);
 
       return () => clearTimeout(timer);
     }
-  }, [loginState, dispatch]);
-  return loginState ? <MessageContainer>{loginState}</MessageContainer> : null;
+  }, [loginState, isError, dispatch]);
+  return loginState ? (
+    <MessageContainer $isError={isError} role={isError ? "alert" : "status"}>
+      {loginState}
+    </MessageContainer>
+  ) : null;
 };
 
 export default LoginStateMessage;

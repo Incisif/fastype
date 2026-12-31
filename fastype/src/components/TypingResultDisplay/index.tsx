@@ -12,18 +12,11 @@ import { useAppDispatch, RootState } from "../../store/store";
 import { Feedback } from "../Feedback";
 import ThreeDButton from "../ThreeDButton";
 import {
-  resetSession,
-  setExiting,
-  setTranslateY,
-} from "../../features/typingSession/typingSessionSlice";
-import {
-  resetTypingStats,
-  setIsFirstChar,
   updateAccuracy,
   updateWpm,
 } from "../../features/typingStats/typingStatsSlice";
 import { useSelector } from "react-redux";
-import { fetchTexts } from "../../features/text/textThunk";
+import useSessionControls from "../../hooks/useSessionControls";
 
 interface DisplayProps {
   totalChars: number;
@@ -220,35 +213,9 @@ const TypingResultDisplay: React.FC<DisplayProps> = ({
   const [wpmAnimated, setWpmAnimated] = useState(0);
   const [accuracyAnimated, setAccuracyAnimated] = useState(0);
   const $isExiting = useSelector((state: RootState) => state.session.isExiting);
-  const selectedLevel = useSelector(
-    (state: RootState) => state.session.selectedLevel
-  );
   const dispatch = useAppDispatch();
 
-  const handleReset = () => {
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
-  };
-
-  const handleNext = () => {
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(fetchTexts(selectedLevel));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
-  };
+  const { handleReset, handleNext } = useSessionControls(typingBoxRef);
 
   useEffect(() => {
     const animationDelay = 1000;

@@ -4,6 +4,7 @@ import {
   loginUserThunk,
   googleSignInThunk,
   createUserThunk,
+  resetPasswordThunk,
 } from "../../features/user/userThunks.ts";
 import { rememberMe } from "../../features/user/userSlice.ts";
 import { useState } from "react";
@@ -105,7 +106,13 @@ const SignupForm = styled(StyledForm)`
   }
 `;
 
-const ForgotPasswordLink = styled.a`
+const ForgotPasswordLink = styled.button`
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
   text-decoration: underline;
   font-size: 14px;
   cursor: pointer;
@@ -203,6 +210,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
     }
   };
 
+  const handleForgotPassword = () => {
+    if (!validateEmail(email)) {
+      setErrors({ ...errors, email: "Saisis d'abord ton email" });
+      return;
+    }
+    dispatch(resetPasswordThunk(email));
+  };
+
   const handleGoogleSignIn = async () => {
     const action = await dispatch(googleSignInThunk());
     if (googleSignInThunk.fulfilled.match(action)) {
@@ -222,11 +237,11 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
       isValid = false;
     }
 
-    if (signUpPassword.length < 6) {
-      newErrors.password = "Mot de passe trop court";
-      isValid = false;
-    } else if (!signUpPassword) {
+    if (!signUpPassword) {
       newErrors.password = "Champs requis";
+      isValid = false;
+    } else if (signUpPassword.length < 6) {
+      newErrors.password = "Mot de passe trop court";
       isValid = false;
     }
 
@@ -312,7 +327,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
             {errors.password && (
               <div style={{ color: "red" }}>{errors.password}</div>
             )}
-            <ForgotPasswordLink href="/forgot-password">
+            <ForgotPasswordLink type="button" onClick={handleForgotPassword}>
               Mot de passe oublié ?
             </ForgotPasswordLink>
             <ThreeDButton

@@ -14,7 +14,7 @@ const config: Config.InitialOptions = {
     ],
   },
   moduleNameMapper: {
-    "\\.(jpg|jpeg|png|gif|webp|svg)$": "<rootDir>/__mocks__/fileMock.ts",
+    "\\.(jpg|jpeg|png|gif|webp|svg|css)$": "<rootDir>/__mocks__/fileMock.ts",
   },
 
   testMatch: [

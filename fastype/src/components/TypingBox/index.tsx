@@ -7,6 +7,7 @@ import React, {
   useCallback,
 } from "react";
 import { useSelector } from "react-redux";
+import useSessionControls from "../../hooks/useSessionControls";
 import { RootState, useAppDispatch } from "../../store/store";
 import { selectText } from "../../features/text/textSlice";
 import {
@@ -18,7 +19,6 @@ import {
   setEndingTime,
   setIsFirstChar,
   setStatsUpdated,
-  resetTypingStats,
 } from "../../features/typingStats/typingStatsSlice";
 import {
   // Typing session actions for managing the current typing session state
@@ -26,8 +26,6 @@ import {
   setCurrentCharPosition,
   setIsTypingComplete,
   setTranslateY,
-  resetSession,
-  setExiting,
   setSelectedLevel,
 } from "../../features/typingSession/typingSessionSlice";
 
@@ -403,6 +401,8 @@ const TypingBox: React.FC = () => {
   }, [words, numberOfCharsPossibleInLine, lines, createLinesAndStartIndices]);
 
   //HANDLERS
+  const { handleReset, handleNext } = useSessionControls(typingBoxRef);
+
   const handleKeyPress = (event: React.KeyboardEvent) => {
     // Processes each typed character to update typing progress and mark completion.
 
@@ -466,33 +466,6 @@ const TypingBox: React.FC = () => {
       return "current";
     }
     return charStatuses[charIndex] || null;
-  };
-
-  const handleReset = () => {
-    // Resets typing session and stats, preparing for a new session after a delay.
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
-  };
-
-  const handleNext = () => {
-    // Advances to the next typing session, fetching new text based on the selected level.
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(fetchTexts(selectedLevel));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
   };
 
   const handleOnClickSettings = () => {

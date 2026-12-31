@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import axios from "axios";
 import TypingBox from "./index";
 import loginReducer from "../../features/user/userSlice";
 import textReducer from "../../features/text/textSlice";
@@ -11,12 +10,11 @@ import sessionReducer, {
   setSelectedLevel,
 } from "../../features/typingSession/typingSessionSlice";
 
-jest.mock("axios");
-
 const setup = async (content: string) => {
-  (axios.get as jest.Mock).mockResolvedValue({
-    data: [{ content, title: "Test", difficulty: "easy", language: "fr" }],
-  });
+  const texts = [{ content, title: "Test", difficulty: "easy", language: "fr" }];
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue({ ok: true, json: async () => texts });
   const store = configureStore({
     reducer: {
       login: loginReducer,
@@ -43,12 +41,6 @@ const setup = async (content: string) => {
 };
 
 describe("TypingBox typing", () => {
-  beforeEach(() => {
-    global.fetch = jest
-      .fn()
-      .mockResolvedValue({ ok: true, json: async () => ({}) });
-  });
-
   test("marks characters as correct or incorrect", async () => {
     const { store, press } = await setup("abc");
     press("a");
