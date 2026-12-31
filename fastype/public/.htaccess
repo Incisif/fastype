@@ -1,0 +1,33 @@
+# Envoyé par deploy.sh. Les règles du site : HTTPS, protections, cache, pages.
+Options -Indexes
+RewriteEngine On
+
+# Toujours en HTTPS (trois tests, pour ne jamais tourner en boucle), sauf pour le renouvellement du certificat.
+RewriteCond %{SERVER_PORT} 80
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{ENV:HTTPS} !on [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://fastype.desem.dev%{REQUEST_URI} [R=301,L]
+
+# Un fichier absent répond 404. Toute autre adresse est une page du site.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/(assets|\.well-known)/
+RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
+RewriteRule ^ /index.html [L]
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=15552000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://us-central1-text-hub-api.cloudfunctions.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://text-hub-api.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+  # Les noms dans assets/ changent à chaque version : un an de cache.
+  # index.html est toujours vérifié, pour recevoir la nouvelle version.
+  Header set Cache-Control "no-cache"
+  <FilesMatch "-[0-9a-f]{8}\.(js|css|webp|woff2?|png|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

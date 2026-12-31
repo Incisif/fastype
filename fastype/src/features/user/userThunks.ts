@@ -4,6 +4,7 @@ import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
 import { ApiError, apiFetch } from "../../api/client";
 import { getAuthErrorMessage, getErrorCode } from "./authErrors";
+import { forgetAccount } from "../parcours/progress";
 import { logout, type User } from "./userSlice";
 
 const setPersistence = (rememberMe: boolean) =>
@@ -117,6 +118,28 @@ export const logoutUserThunk = createAsyncThunk(
         getAuthErrorMessage(error, "Échec de la déconnexion")
       );
     }
+  }
+);
+
+export const deleteAccountThunk = createAsyncThunk(
+  "auth/deleteAccount",
+  async (uid: string, { rejectWithValue, dispatch }) => {
+    try {
+      await apiFetch(`/user/account/${encodeURIComponent(uid)}`, {
+        method: "DELETE",
+        authenticated: true,
+      });
+    } catch (error) {
+      return rejectWithValue(
+        error instanceof ApiError && error.status === 401
+          ? "Ta session a expiré. Déconnecte-toi, reconnecte-toi, puis réessaie."
+          : "Ton compte n'a pas été supprimé. Vérifie ta connexion, puis réessaie."
+      );
+    }
+    // Le compte n'existe plus : ce navigateur l'oublie, même si Firebase répond mal.
+    await firebase.auth().signOut().catch(() => undefined);
+    dispatch(logout());
+    forgetAccount(uid);
   }
 );
 

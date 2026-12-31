@@ -239,8 +239,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
     if (!signUpPassword) {
       newErrors.password = "Champs requis";
       isValid = false;
-    } else if (signUpPassword.length < 6) {
-      newErrors.password = "Mot de passe trop court";
+    } else if (signUpPassword.length < 8) {
+      newErrors.password = "8 caractères minimum";
       isValid = false;
     }
 

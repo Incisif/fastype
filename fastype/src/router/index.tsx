@@ -16,6 +16,7 @@ const Progress = React.lazy(() => import("../pages/Progress"));
 const Training = React.lazy(() => import("../pages/Training"));
 const About = React.lazy(() => import("../pages/About"));
 const Contact = React.lazy(() => import("../pages/Contact"));
+const Account = React.lazy(() => import("../pages/Account"));
 const Results = React.lazy(() => import("../pages/Results"));
 
 // Une nouvelle page s'ouvre en haut. Le bouton « retour » garde sa position.
@@ -43,6 +44,10 @@ const Router: React.FC = () => {
           <Route
             path="/training"
             element={<ProtectedRoute component={Training} />}
+          />
+          <Route
+            path="/compte"
+            element={<ProtectedRoute component={Account} />}
           />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

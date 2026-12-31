@@ -26,5 +26,8 @@ export const getAuthErrorMessage = (
   if (error instanceof ApiError && error.status === 409) {
     return "Un compte existe déjà avec cet email";
   }
+  if (error instanceof ApiError && error.status === 429) {
+    return FIREBASE_MESSAGES["auth/too-many-requests"];
+  }
   return FIREBASE_MESSAGES[getErrorCode(error)] ?? fallback;
 };

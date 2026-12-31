@@ -1,4 +1,4 @@
-import reducer from "./userSlice";
+import reducer, { readStoredUser } from "./userSlice";
 import { createUserThunk, resetPasswordThunk } from "./userThunks";
 import { getAuthErrorMessage } from "./authErrors";
 import { ApiError } from "../../api/client";
@@ -30,4 +30,20 @@ test("errors are translated", () => {
     "Email ou mot de passe incorrect"
   );
   expect(getAuthErrorMessage(new Error("boom"), "x")).toBe("x");
+});
+
+test("too many sign-ups: the message says to wait", () => {
+  expect(getAuthErrorMessage(new ApiError(429, ""), "x")).toBe(
+    "Trop de tentatives, réessaie plus tard"
+  );
+});
+
+test("an unreadable stored user means signed out, not a crash", () => {
+  for (const stored of ["{abîmé", "12", "{}", '"texte"']) {
+    localStorage.setItem("user", stored);
+    expect(readStoredUser()).toBeNull();
+  }
+  localStorage.setItem("user", '{"uid":"u1"}');
+  expect(readStoredUser()).toEqual({ uid: "u1" });
+  localStorage.removeItem("user");
 });

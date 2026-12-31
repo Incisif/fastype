@@ -34,7 +34,8 @@ const About = () => (
           <p>Sans compte, ta progression reste dans ton navigateur.</p>
           <p>
             Avec un compte, Fastype garde ton nom, ton adresse e-mail et tes résultats, pour que tu les retrouves sur
-            tous tes appareils. Pour les faire supprimer, <Link to="/contact">contacte-moi</Link>.
+            tous tes appareils. Tu peux tout effacer toi-même dans « Mon compte », ou{" "}
+            <Link to="/contact">me le demander</Link>.
           </p>
           <p>Fastype ne mesure pas les visites et n'affiche pas de publicité.</p>
         </section>
