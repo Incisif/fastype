@@ -305,6 +305,15 @@
   .fp .big .star:nth-child(2) { width: 90px; height: 90px; }
   .fp .lhead { gap: 10px; }
 }
+/* Bandeau de mesure des visites : deux boutons de même poids. */
+.fp.consent { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: 16px; max-width: 860px; margin-inline: auto; display: flex; align-items: center; gap: 14px 24px; padding: 18px 22px; border-radius: 18px; background: var(--white); border: 2px solid var(--ink); font-size: 1rem; }
+.fp.consent p { flex: 1; }
+.fp.consent div { display: flex; gap: 10px; }
+.fp.consent button { min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--ink); color: var(--white); font-weight: 750; }
+@media (max-width: 640px) {
+  .fp.consent { flex-direction: column; align-items: stretch; left: 10px; right: 10px; bottom: 10px; padding: 14px 16px; }
+  .fp.consent button { flex: 1; }
+}
 /* Très petits téléphones : tout l'en-tête doit tenir. */
 @media (max-width: 374px) {
   .fp.top .wrap { width: calc(100% - 20px); gap: 8px; }
