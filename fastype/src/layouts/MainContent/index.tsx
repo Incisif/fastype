@@ -10,7 +10,7 @@ const MainContent = styled.div`
   min-height: calc(100vh - 17.5rem);
   width: 100vw;
   max-width: 1228px;
-  font-family: "Roboto", sans-serif;
+  font-family: var(--font-family);
   margin: 0 auto;
   @media ${device.sm} {
     min-height: calc(100vh - 16.25rem);

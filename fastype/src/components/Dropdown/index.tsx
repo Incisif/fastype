@@ -14,7 +14,7 @@ const DropDownContent = styled.div`
   background-color: var(--white-color);
   border-radius: 10px;
   bottom: -150px;
-  box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-bar);
   padding: 1rem 1rem;
 `;
 

@@ -5,6 +5,19 @@ interface SvgComponentProps extends SVGProps<SVGSVGElement> {
   finger: string;
 }
 
+const KEY_COLOR = "var(--key-color)";
+const FINGER_COLORS: Record<string, string> = {
+  "left-pinky": "var(--finger-left-pinky-color)",
+  "left-ring": "var(--finger-left-ring-color)",
+  "left-middle": "var(--finger-left-middle-color)",
+  "left-index": "var(--finger-left-index-color)",
+  "right-index": "var(--finger-right-index-color)",
+  "right-middle": "var(--finger-right-middle-color)",
+  "right-ring": "var(--finger-right-ring-color)",
+  "right-pinky": "var(--finger-right-pinky-color)",
+  thumb: "var(--finger-thumb-color)",
+};
+
 const SvgComponent: React.FC<SvgComponentProps> = ({
   highlightedId,
   mod,
@@ -13,33 +26,8 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
 }) => {
   const getFillStyle = (id: string) => {
     return highlightedId === id || mod === id
-      ? getColorForFinger(finger)
-      : "#e9e9e9";
-  };
-
-  const getColorForFinger = (finger: string | undefined) => {
-    switch (finger) {
-      case "left-pinky":
-        return "#C9C8FF";
-      case "left-ring":
-        return "#ACF3C7";
-      case "left-middle":
-        return "#FFBDCA";
-      case "left-index":
-        return "#99E9E5";
-      case "right-index":
-        return "#FFEB99";
-      case "right-middle":
-        return "#FFBDCA";
-      case "right-ring":
-        return "#FFD599";
-      case "right-pinky":
-        return "#ACF3C7";
-      case "thumb":
-        return "#57D6FE";
-      default:
-        return "#e9e9e9";
-    }
+      ? FINGER_COLORS[finger] ?? KEY_COLOR
+      : KEY_COLOR;
   };
 
   return (
@@ -53,7 +41,7 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
       <defs>
         <style>
           {
-            ".cls-10,.cls-4,.cls-6,.cls-8,.cls-9{isolation:isolate}.cls-10,.cls-6,.cls-8,.cls-9{fill:#9d9c9c;font-family:Roboto-Regular,Roboto}.cls-6{font-size:6.36px}.cls-8,.cls-9{font-size:5px}.cls-4{fill:none}.cls-8{letter-spacing:-.04em}.cls-10{font-size:8px}"
+            ".cls-10,.cls-4,.cls-6,.cls-8,.cls-9{isolation:isolate}.cls-10,.cls-6,.cls-8,.cls-9{fill:var(--key-label-color);font-family:var(--font-family)}.cls-6{font-size:6.36px}.cls-8,.cls-9{font-size:5px}.cls-4{fill:none}.cls-8{letter-spacing:-.04em}.cls-10{font-size:8px}"
           }
         </style>
       </defs>
@@ -480,8 +468,8 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
             style={{
               letterSpacing: "-.06em",
               fontSize: 5,
-              fill: "#9d9c9c",
-              fontFamily: "Roboto-Regular,Roboto",
+              fill: "var(--key-label-color)",
+              fontFamily: "var(--font-family)",
               isolation: "isolate",
             }}
             transform="translate(9.08 32.71)"
@@ -583,8 +571,8 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
           className="cls-4"
           style={{
             fontSize: "6.36px",
-            fill: "#9d9c9c",
-            fontFamily: "Roboto-Regular,Roboto",
+            fill: "var(--key-label-color)",
+            fontFamily: "var(--font-family)",
             isolation: "isolate",
             letterSpacing: "-.04em",
           }}
@@ -757,8 +745,8 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
             style={{
               letterSpacing: 0,
               fontSize: 5,
-              fill: "#9d9c9c",
-              fontFamily: "Roboto-Regular,Roboto",
+              fill: "var(--key-label-color)",
+              fontFamily: "var(--font-family)",
               isolation: "isolate",
             }}
             transform="translate(292.69 32.22)"
@@ -789,8 +777,8 @@ const SvgComponent: React.FC<SvgComponentProps> = ({
             style={{
               fontSize: 5,
               letterSpacing: "-.03em",
-              fill: "#9d9c9c",
-              fontFamily: "Roboto-Regular,Roboto",
+              fill: "var(--key-label-color)",
+              fontFamily: "var(--font-family)",
               isolation: "isolate",
             }}
             transform="translate(11.83 53.6)"

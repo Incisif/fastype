@@ -175,7 +175,7 @@ const SpeedDial = styled.div`
     content: "";
     width: 10.8rem;
     aspect-ratio: 1;
-    background-color: var(--spedd-stroke-color);
+    background-color: var(--speed-stroke-color);
     border-radius: 50%;
     position: absolute;
     top: 50%;
@@ -276,7 +276,7 @@ const TypingResultDisplay: React.FC<DisplayProps> = ({
       </DialWrapper>
       <BottomWrapper>
         <RetryButton
-          $backgroundColor={"var(--Retry-button-color)"}
+          $backgroundColor={"var(--retry-button-color)"}
           color={"var(--white-color)"}
           $shadowColor={"var(--white-color)"}
           fontSize={"1.8rem"}
@@ -287,7 +287,7 @@ const TypingResultDisplay: React.FC<DisplayProps> = ({
         </RetryButton>
         <Feedback accuracy={accuracy} wpm={wpm}></Feedback>
         <NextButton
-          $backgroundColor={"var(--Next-button-color)"}
+          $backgroundColor={"var(--next-button-color)"}
           color={"var(--white-color)"}
           $shadowColor={"var(--white-color)"}
           fontSize={"1.8rem"}

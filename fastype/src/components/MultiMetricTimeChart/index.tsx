@@ -29,7 +29,7 @@ const MyChart: React.FC<MyChartProps> = ({ data, interval }) => {
   
   const axisStyle = {
     axis: { stroke: "var(--grey-color)", strokeWidth: 2 },
-    ticks: { size: 9, stroke: "#000" },
+    ticks: { size: 9, stroke: "var(--chart-tick-color)" },
     tickLabels: { fontSize: 10, padding: 5 },
   };
 
@@ -48,7 +48,7 @@ const MyChart: React.FC<MyChartProps> = ({ data, interval }) => {
           data={formattedData}
           x="date"
           y="wpm"
-          style={{ data: { stroke: "var(--orange-color)" } }}
+          style={{ data: { stroke: "var(--chart-speed-color)" } }}
         />
         {interval === "week" && (
           <VictoryScatter
@@ -56,14 +56,14 @@ const MyChart: React.FC<MyChartProps> = ({ data, interval }) => {
             x="date"
             y="wpm"
             size={5}
-            style={{ data: { fill: "var(--orange-color)" } }}
+            style={{ data: { fill: "var(--chart-speed-color)" } }}
           />
         )}
         <VictoryLine
           data={formattedData}
           x="date"
           y="accuracy"
-          style={{ data: { stroke: "var(--violet-color)" } }}
+          style={{ data: { stroke: "var(--chart-accuracy-color)" } }}
         />
         {interval === "week" && (
           <VictoryScatter
@@ -71,7 +71,7 @@ const MyChart: React.FC<MyChartProps> = ({ data, interval }) => {
             x="date"
             y="accuracy"
             size={5}
-            style={{ data: { fill: "var(--violet-color)" } }}
+            style={{ data: { fill: "var(--chart-accuracy-color)" } }}
           />
         )}
       </VictoryChart>

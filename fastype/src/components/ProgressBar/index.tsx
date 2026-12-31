@@ -13,7 +13,7 @@ const ProgressBarContainer = styled.div`
   width: 100%;
   border-radius: 0px 0px 10px 10px;
   height: 0.5rem;
-  background:  var(--typing-box-background-color);
+  background:  var(--card-background-color);
 `;
 const Progress =
   styled.div <
@@ -22,7 +22,7 @@ const Progress =
       z-index: 2;
       bottom: 0;
       left: 0;
-      background: #328ffc;
+      background: var(--progress-bar-color);
       height: 100%;
       width: ${(props) => props.$progress}%;
       transition: width 0.4s ease-out;

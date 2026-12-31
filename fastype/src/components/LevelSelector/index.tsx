@@ -53,14 +53,14 @@ const CardContent = styled.div<CardContentProps>`
   height: 100%;
   background-color: var(--white-color);
   border-radius: 10px;
-  box-shadow: 4px 4px 10px 0px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-level);
   overflow: hidden;
 
   &:hover {
     cursor: pointer;
     transform: scale(1.05);
     transition: transform 0.2s ease-in-out;
-    box-shadow: 8px 8px 20px 0px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-level-hover);
   }
   .content {
     transition: transform 0.3s ease-in-out;
@@ -88,7 +88,7 @@ const CardTitle = styled.h3`
   left: 50%;
   transform: translateX(-50%);
   z-index: 1;
-  color: white;
+  color: var(--white-color);
   font-size: 1.3rem;
   font-weight: 500;
   @media ${device.sm} {
@@ -166,12 +166,12 @@ const HardLevelDetails = styled(LevelDetails)`
     `}
 `;
 const CheckIcon = styled(FontAwesomeIcon)`
-  color: green;
+  color: var(--level-pro-color);
   font-size: 1.2rem;
   margin-right: 0.5rem;
 `;
 const XIcon = styled(FontAwesomeIcon)`
-  color: red;
+  color: var(--level-con-color);
   font-size: 1.1rem;
   margin-right: 0.5rem;
 `;
@@ -197,7 +197,7 @@ const CardLevelSelect: React.FC = () => {
           $isEasyInfoIsHovered={easyInfoIsHovered}
           id="easy"
           onClick={handleOnClick}
-          $backgroundColor="#049eff"
+          $backgroundColor="var(--level-easy-color)"
           data-testid="easy"
         >
           <CardTitle>Débutant</CardTitle>
@@ -232,7 +232,7 @@ const CardLevelSelect: React.FC = () => {
           $isMediumInfoIsHovered={mediumInfoIsHovered}
           id="medium"
           onClick={handleOnClick}
-          $backgroundColor="#ffa600"
+          $backgroundColor="var(--level-medium-color)"
           data-testid="medium"
         >
           <CardTitle>Intémediaire </CardTitle>
@@ -267,7 +267,7 @@ const CardLevelSelect: React.FC = () => {
           $isHardInfoIsHovered={hardInfoIsHovered}
           id="hard"
           onClick={handleOnClick}
-          $backgroundColor="#dd1449"
+          $backgroundColor="var(--level-hard-color)"
           data-testid="hard"
         >
           <CardTitle>Expert </CardTitle>
