@@ -149,8 +149,15 @@
 .fp .flying span { position: relative; display: inline-block; background: #fff; border-radius: 8px; padding: 3px 10px; font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
 .fp .etoiles .flying svg { margin-bottom: -53px; width: 78px; }
 .fp .etoiles .flying span { background: none; font-size: 1.45rem; font-weight: 950; line-height: 1.2; padding: 0; }
-.fp .flying.aim span { box-shadow: 0 0 0 3px var(--orange-deep); }
-.fp .etoiles .flying.aim span { box-shadow: none; }
+/* Le mot en cours ressort en douceur : contour orange, un peu plus grand. */
+.fp .flying svg, .fp .flying span { transition: transform .25s ease-out, opacity .25s ease-out, box-shadow .25s ease-out; }
+.fp .aiming .flying:not(.aim) { opacity: .75; }
+.fp .flying { transition: opacity .25s ease-out; }
+.fp .flying.aim { z-index: 1; }
+.fp .flying.aim svg { transform: scale(1.08); transform-origin: bottom; }
+.fp .flying.aim span { transform: scale(1.12); box-shadow: 0 0 0 4px var(--orange); }
+.fp .flying.aim b { color: var(--orange-deep); }
+.fp .etoiles .flying.aim span { background: none; box-shadow: none; }
 .fp .flying u { color: var(--good); }
 .fp .flying.caught svg { animation: burst .26s forwards; }
 .fp .flying.caught span { opacity: 0; }
