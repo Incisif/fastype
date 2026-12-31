@@ -216,7 +216,7 @@ const TypingResultDisplay: React.FC<DisplayProps> = ({
     startTime,
     endTime
   );
-  const wpm = calculateWPM(totalChars, durationInSeconds);
+  const wpm = calculateWPM(correctChars, durationInSeconds);
   const [wpmAnimated, setWpmAnimated] = useState(0);
   const [accuracyAnimated, setAccuracyAnimated] = useState(0);
   const $isExiting = useSelector((state: RootState) => state.session.isExiting);

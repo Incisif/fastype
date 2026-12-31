@@ -29,12 +29,13 @@ export const calculateDurationInMinutesAndSeconds = (startTimestamp: number | nu
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
+// Net WPM: only correct characters count, so random typing isn't rewarded.
 export const calculateWPM = (
-  totalChars: number,
+  correctChars: number,
   durationInSeconds: number
 ): number => {
   if (durationInSeconds === 0) return 0;
-  return Math.round(totalChars / 5 / (durationInSeconds / 60));
+  return Math.round(correctChars / 5 / (durationInSeconds / 60));
 };
 
 export const calculateAverage = (
