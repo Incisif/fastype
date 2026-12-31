@@ -48,7 +48,7 @@ const Level = () => {
 
   const end = (value: TypingResult) => {
     const first = LESSONS.findIndex((l) => l.chapter === chapterForLevel(value));
-    saveProgress(withStart(getProgress(), first));
+    saveProgress(withStart(getProgress(), first, Date.now()));
     setResult(value);
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { FINGER_NAMES, guideFor, labelFor } from "../../features/parcours/keyboardMap";
 import { TypingResult } from "../../features/parcours/progress";
 import { useLessonTyping } from "../../hooks/useLessonTyping";
@@ -17,9 +17,11 @@ interface Props {
   onEnd: (result: TypingResult) => void;
   onBack: () => void;
   onRestart: () => void;
+  /** Boutons en plus, sous le clavier. */
+  tools?: ReactNode;
 }
 
-const TextLesson = ({ title, text, chapter, known, onEnd, onBack, onRestart }: Props) => {
+const TextLesson = ({ title, text, chapter, known, onEnd, onBack, onRestart, tools }: Props) => {
   const { state, over, focused, focus, inputProps } = useLessonTyping(text, onEnd);
   const [showHands, setShowHands] = useState(true);
   const { at, speed, dead, missed } = state;
@@ -66,6 +68,7 @@ const TextLesson = ({ title, text, chapter, known, onEnd, onBack, onRestart }: P
         <button type="button" onClick={onRestart}>
           Recommencer
         </button>
+        {tools}
       </div>
       <p className="sr" role="status">
         {missed.has(at) && "Erreur. "}

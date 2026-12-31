@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { isGame, LESSONS } from "../../../features/parcours/lessons";
 import { Session } from "../../../features/parcours/progress";
 import { dateText, practiceTime } from "./format";
 
 const PAGE = 10;
 
-const nameOf = (session: Session) => {
-  const lesson = LESSONS[session.lesson];
-  if (!lesson) return "Touches ciblées";
-  return `${lesson.index + 1}. ${isGame(lesson.kind) ? lesson.name : `${lesson.cap} : ${lesson.name}`}`;
-};
+interface Props<T extends Session> {
+  /** De la plus ancienne à la plus récente. */
+  sessions: T[];
+  /** Titre de la colonne qui nomme chaque séance. */
+  heading: string;
+  nameOf: (session: T) => string;
+}
 
-const SessionsTable = ({ sessions }: { sessions: Session[] }) => {
+const SessionsTable = <T extends Session>({ sessions, heading, nameOf }: Props<T>) => {
   const [shown, setShown] = useState(PAGE);
   const rows = [...sessions].reverse();
 
@@ -23,7 +24,7 @@ const SessionsTable = ({ sessions }: { sessions: Session[] }) => {
           <thead>
             <tr>
               <th>Date</th>
-              <th>Leçon</th>
+              <th>{heading}</th>
               <th className="num">Mots/min</th>
               <th className="num">Précision</th>
               <th className="num">Durée</th>

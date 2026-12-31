@@ -1,9 +1,11 @@
 // La progression du parcours, gardée dans ce navigateur (localStorage).
+// Avec un compte, sync.ts en envoie une copie à l'API.
 import { useSyncExternalStore } from "react";
 import { LESSONS } from "./lessons";
 
 const STORAGE_KEY = "fastype-parcours";
-const MAX_SESSIONS = 5000;
+// Même limite dans l'API (functions/src/progress.ts).
+const MAX_SESSIONS = 1500;
 
 /** Pour chaque caractère : [justes du premier coup, ratés]. */
 export type KeyCounts = Record<string, [number, number]>;
@@ -39,11 +41,13 @@ export interface Progress {
   open: number;
   /** Point de départ donné par le test de niveau. */
   from: number;
+  /** Date de ce test : le plus récent compte. */
+  fromDate: number;
   sessions: Session[];
 }
 
 export const TARGETED = -1;
-export const EMPTY_PROGRESS: Progress = { stars: {}, open: 0, from: 0, sessions: [] };
+export const EMPTY_PROGRESS: Progress = { stars: {}, open: 0, from: 0, fromDate: 0, sessions: [] };
 
 export const starsFor = (index: number, result: LessonResult) => {
   if (index === TARGETED) return 0;
@@ -94,9 +98,10 @@ export const withResult = (
   };
 };
 
-export const withStart = (progress: Progress, index: number): Progress => ({
+export const withStart = (progress: Progress, index: number, date: number): Progress => ({
   ...progress,
   from: index,
+  fromDate: date,
   open: Math.max(progress.open, index),
 });
 
@@ -108,18 +113,47 @@ export const chapterForLevel = ({ speed, accuracy }: Pick<TypingResult, "speed" 
   return speed < 35 ? 5 : 7;
 };
 
+export const sessionId = ({ date, lesson }: Session) => `${date}:${lesson}`;
+
+/** Réunit deux progressions sans rien perdre : meilleures étoiles, toutes les séances. */
+export const mergeProgress = (a: Progress, b: Progress): Progress => {
+  const stars = { ...a.stars };
+  Object.entries(b.stars).forEach(([lesson, count]) => {
+    stars[Number(lesson)] = Math.max(stars[Number(lesson)] ?? 0, count);
+  });
+  const latest = b.fromDate >= a.fromDate ? b : a;
+  const sessions = new Map([...a.sessions, ...b.sessions].map((s) => [sessionId(s), s]));
+  return {
+    stars,
+    open: Math.max(a.open, b.open),
+    from: latest.from,
+    fromDate: latest.fromDate,
+    sessions: [...sessions.values()].sort((x, y) => x.date - y.date).slice(-MAX_SESSIONS),
+  };
+};
+
 /* ---------- Lecture et écriture ---------- */
+
+/** Accepte aussi une progression enregistrée par une ancienne version. */
+export const toProgress = (data: Partial<Progress> | null): Progress => {
+  if (!data || typeof data !== "object") return EMPTY_PROGRESS;
+  const { stars, open, from, fromDate, sessions } = data;
+  return {
+    stars: stars && typeof stars === "object" ? stars : {},
+    open: Number.isInteger(open) ? (open as number) : 0,
+    from: Number.isInteger(from) ? (from as number) : 0,
+    fromDate: Number.isInteger(fromDate) ? (fromDate as number) : 0,
+    sessions: Array.isArray(sessions) ? sessions : [],
+  };
+};
+
+// Une case par compte : deux personnes sur le même ordinateur ne se mélangent pas.
+let account: string | null = null;
+const storageKey = () => (account ? `${STORAGE_KEY}:${account}` : STORAGE_KEY);
 
 const read = (): Progress => {
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (!data || typeof data !== "object") return EMPTY_PROGRESS;
-    return {
-      stars: data.stars && typeof data.stars === "object" ? data.stars : {},
-      open: Number.isInteger(data.open) ? data.open : 0,
-      from: Number.isInteger(data.from) ? data.from : 0,
-      sessions: Array.isArray(data.sessions) ? data.sessions : [],
-    };
+    return toProgress(JSON.parse(localStorage.getItem(storageKey()) ?? "null"));
   } catch {
     return EMPTY_PROGRESS; // stockage bloqué ou illisible
   }
@@ -131,24 +165,57 @@ const notify = () => listeners.forEach((listener) => listener());
 
 export const getProgress = () => current;
 
-export const saveProgress = (next: Progress) => {
-  current = next;
+const write = () => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(storageKey(), JSON.stringify(current));
+    return true;
   } catch {
     // Stockage plein ou bloqué : la progression reste valable jusqu'à la fermeture de l'onglet.
+    return false;
+  }
+};
+
+export const saveProgress = (next: Progress) => {
+  current = next;
+  write();
+  notify();
+};
+
+/**
+ * Passe à la progression d'un compte, ou à celle du visiteur (null).
+ * Ce que le visiteur a fait avant de se connecter rejoint le compte.
+ */
+export const openAccount = (uid: string | null) => {
+  if (uid === account) return;
+  const visitor = account ? null : current;
+  account = uid;
+  current = read();
+  if (visitor && (visitor.sessions.length || visitor.open)) {
+    current = mergeProgress(current, visitor);
+    if (write()) localStorage.removeItem(STORAGE_KEY);
   }
   notify();
 };
 
+/** Efface la copie d'un compte dans ce navigateur, une fois envoyée à l'API. */
+export const forgetAccount = (uid: string) => {
+  try {
+    localStorage.removeItem(`${STORAGE_KEY}:${uid}`);
+  } catch {
+    // Stockage bloqué : il n'y a rien à effacer.
+  }
+};
+
 // Un autre onglet a avancé : on reprend sa progression au lieu de l'écraser.
 window.addEventListener("storage", (event) => {
-  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  if (event.key !== storageKey() && event.key !== null) return;
+  // Un autre onglet vient de déconnecter ce compte.
+  if (account && event.newValue === null) return;
   current = read();
   notify();
 });
 
-const subscribe = (listener: () => void) => {
+export const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

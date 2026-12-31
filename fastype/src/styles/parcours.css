@@ -1,5 +1,5 @@
-/* Styles du parcours. Tout est limité aux éléments placés sous la classe .fp,
-   pour ne rien changer aux pages de l'entraînement libre. */
+/* Styles du parcours et de l'entraînement libre. Tout est limité aux éléments
+   placés sous la classe .fp, pour ne rien changer aux autres pages. */
 @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url("../fonts/Nunito.woff2") format("woff2"); }
 @font-face { font-family: "Plex Mono"; font-weight: 500; font-display: swap; src: url("../fonts/PlexMono-Medium.woff2") format("woff2"); }
 
@@ -84,6 +84,7 @@
 .fp .bar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 5px; }
 .fp .phrase { font-size: clamp(1.75rem, 4vw, 2.7rem); font-weight: 750; line-height: 1.5; letter-spacing: .01em; cursor: text; min-height: 1.5em; }
 .fp .phrase.long { font-size: clamp(1.25rem, 2.6vw, 1.65rem); font-weight: 650; }
+.fp .phrase.windowed { position: relative; max-height: 7.5em; padding: 3px; overflow: hidden; scroll-behavior: smooth; }
 .fp .phrase .w { display: inline-block; white-space: pre; }
 .fp .phrase .c { display: inline-block; white-space: pre; border-radius: 6px; padding: 0 .02em; border-bottom: 3px solid transparent; line-height: 1.25; }
 .fp .phrase .done { color: var(--good); border-color: currentColor; border-radius: 0; }
@@ -105,6 +106,19 @@
 .fp .tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 30px; margin-top: 16px; }
 .fp .tools button { font-weight: 750; padding: 8px 14px; background: var(--mist); border-radius: 10px; }
 .fp .hands .resume { font-weight: 800; color: var(--bad); }
+
+/* Choix du niveau */
+.fp .picker { padding-top: 7vh; }
+.fp .picker .sheet { padding: 34px 28px 38px; }
+.fp .picker h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 950; letter-spacing: -.03em; line-height: 1.1; }
+.fp .picker .tip { font-size: 1.15rem; margin: 10px 0 26px; }
+.fp .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fp .levels .cap { height: 170px; }
+.fp .levels .cap > span { gap: 8px; padding: 12px; }
+.fp .levels .cap b { font-size: 1.5rem; }
+.fp .levels .cap small { font-size: 1rem; }
+.fp .saved { margin-top: 22px; color: var(--ink-soft); font-weight: 650; }
+.fp .saved a, .fp .saved button { color: var(--ink); font-weight: 750; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Clavier de Ligne */
 .fp .kb { container-type: inline-size; padding: 14px; border: 1px solid #babbb4; border-radius: 15px; background: #dddcd6; box-shadow: inset 0 1px 0 #fff, 0 4px 0 #b8b8b0; }
@@ -275,10 +289,17 @@
   .fp .hands { gap: 8px; height: 84px; }
   .fp .hands svg { width: 62px; }
   .fp .hands b { font-size: 1.35rem; }
+  .fp .levels { grid-template-columns: 1fr; gap: 10px; }
+  .fp .levels .cap { height: 112px; }
+  .fp .levels .cap > span { gap: 3px; padding: 6px; }
+  .fp .levels .cap b { font-size: 1.3rem; }
+  .fp .levels .cap small { font-size: .95rem; }
+  .fp .picker { padding-top: 26px; }
+  .fp .picker .sheet { padding: 24px 16px; }
   .fp .big .star { width: 68px; height: 68px; }
   .fp .big .star:nth-child(2) { width: 90px; height: 90px; }
   .fp .lhead { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fp *, .fp *::before, .fp *::after { animation: none !important; transition: none !important; }
+  .fp *, .fp *::before, .fp *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

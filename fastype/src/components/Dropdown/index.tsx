@@ -7,6 +7,7 @@ import styled from "styled-components";
 
 const DropDownContent = styled.div`
   position: absolute;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   z-index: 3;
@@ -87,10 +88,10 @@ const DropDown: React.FC<{ isOpen: boolean; toggleDropdown: () => void }> = ({
       {isOpen && (
         <DropDownContent ref={dropdownRef}>
           <StyledLink to="/training" onClick={toggleDropdown}>
-            Entraînement
+            Entraînement libre
           </StyledLink>
           <StyledLink to="/results" onClick={toggleDropdown}>
-            Statistiques
+            Mes entraînements
           </StyledLink>
           <StyledOptions onClick={handleLogout}>Déconnexion</StyledOptions>
         </DropDownContent>
