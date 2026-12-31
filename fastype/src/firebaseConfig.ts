@@ -8,8 +8,7 @@ const firebaseConfig = {
     projectId: "text-hub-api",
     storageBucket: "text-hub-api.appspot.com",
     messagingSenderId: "490168305709",
-    appId: "1:490168305709:web:abbbb5c2b6c58eb7b3d0a4",
-    measurementId: "G-4355T9EFZ2"
+    appId: "1:490168305709:web:abbbb5c2b6c58eb7b3d0a4"
 };
 
 // Initialize Firebase

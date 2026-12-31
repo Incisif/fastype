@@ -1,4 +1,3 @@
-import { reopenConsent } from "../../features/consent/consent";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { faGithub, faLinkedin, faTwitter } from '@fortawesome/free-brands-svg-icons';
@@ -44,13 +43,6 @@ const ExternalLink = styled.a`
   font-family: var(--font-family);
   color: var(--white-color);
 `;
-const FooterButton = styled.button`
-  font-family: var(--font-family);
-  font-size: inherit;
-  color: var(--white-color);
-  text-align: left;
-  padding: 0;
-`;
 const IconWrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -80,9 +72,6 @@ const Footer: React.FC = () => {
           <ExternalLink href="https://portfolio.desem.dev/">
             Portfolio
           </ExternalLink>
-          <FooterButton type="button" onClick={reopenConsent}>
-            Mesure des visites
-          </FooterButton>
         </LinksWrapper>
         <IconWrapper>
           <Title>Suivez-moi en ligne</Title>
