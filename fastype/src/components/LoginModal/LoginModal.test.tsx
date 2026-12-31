@@ -13,7 +13,7 @@ const auth = {
 };
 jest.mock("firebase/compat/app", () => ({
   __esModule: true,
-  default: { auth: Object.assign(() => auth, { Auth: { Persistence: { LOCAL: "local", SESSION: "session" } } }) },
+  default: { apps: [{}], auth: Object.assign(() => auth, { Auth: { Persistence: { LOCAL: "local", SESSION: "session" } } }) },
 }));
 jest.mock("firebase/compat/auth", () => ({}));
 jest.mock("../../api/client", () => ({

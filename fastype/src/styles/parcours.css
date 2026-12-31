@@ -11,6 +11,11 @@
 .fp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fp .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
 
+/* Garde la place de la page qui arrive : sans elle, le pied de page monte puis redescend. */
+.fp.loading { min-height: calc(100vh - 60px); background: linear-gradient(#bfe3f8, #e9f6fe 480px); }
+.fp.loading p { padding: 48px 20px; text-align: center; font-weight: 700; opacity: 0; animation: late .2s 1s forwards; }
+@keyframes late { to { opacity: 1; } }
+
 /* En-tête */
 .fp.top { position: sticky; top: 0; z-index: 10; background: var(--white); }
 .fp.top .wrap { display: flex; align-items: center; gap: 36px; height: 68px; }

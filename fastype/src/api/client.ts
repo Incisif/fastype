@@ -1,6 +1,5 @@
-import firebase from "firebase/compat/app";
-import "firebase/compat/auth";
-import { initFirebase } from "../firebaseConfig";
+import type firebase from "firebase/compat/app";
+import { loadFirebase } from "./firebase";
 
 const API_URL = "https://us-central1-text-hub-api.cloudfunctions.net/apiV2";
 
@@ -13,10 +12,10 @@ export class ApiError extends Error {
 
 // After a page reload Firebase restores the session asynchronously, so
 // currentUser can't be read right away.
-const getCurrentUser = (): Promise<firebase.User | null> => {
-  initFirebase();
+const getCurrentUser = async (): Promise<firebase.User | null> => {
+  const app = await loadFirebase();
   return new Promise((resolve, reject) => {
-    const unsubscribe = firebase.auth().onAuthStateChanged((user) => {
+    const unsubscribe = app.auth().onAuthStateChanged((user) => {
       unsubscribe();
       resolve(user);
     }, reject);

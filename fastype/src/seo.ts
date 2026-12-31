@@ -9,12 +9,15 @@ export interface PageMeta {
   path?: string;
   /** Fichier écrit par le build. */
   file: string;
+  /** Composant de la page, à charger en même temps que le reste. */
+  source?: string;
 }
 
-export const PUBLIC_PAGES: Required<PageMeta>[] = [
+export const PUBLIC_PAGES: (PageMeta & { path: string; source: string })[] = [
   {
     path: "/",
     file: "index.html",
+    source: "src/pages/Home/index.tsx",
     title: "Fastype : apprends à taper au clavier sans regarder",
     description:
       "Apprends à taper avec tes dix doigts sur un clavier AZERTY : 120 leçons et jeux gratuits, des deux premières touches aux longs textes, sans compte.",
@@ -22,6 +25,7 @@ export const PUBLIC_PAGES: Required<PageMeta>[] = [
   {
     path: "/parcours",
     file: "parcours.html",
+    source: "src/pages/Parcours/index.tsx",
     title: "Le parcours : 120 leçons de dactylographie | Fastype",
     description:
       "Huit chapitres pour apprendre le clavier AZERTY pas à pas : lettres, accents, majuscules, chiffres, puis vitesse. Avec des jeux pour changer de rythme.",
@@ -29,6 +33,7 @@ export const PUBLIC_PAGES: Required<PageMeta>[] = [
   {
     path: "/parcours/1",
     file: "parcours-1.html",
+    source: "src/pages/Lesson/index.tsx",
     title: "Leçon 1 : les touches F et J | Fastype",
     description:
       "Commence à taper sans regarder : pose tes index sur F et J, puis suis le clavier et les mains à l'écran. Gratuit et sans compte.",
@@ -36,6 +41,7 @@ export const PUBLIC_PAGES: Required<PageMeta>[] = [
   {
     path: "/niveau",
     file: "niveau.html",
+    source: "src/pages/Level/index.tsx",
     title: "Test de frappe : trouve ton niveau | Fastype",
     description:
       "Tape un court texte pour connaître ta vitesse en mots par minute et la leçon qui te convient. Gratuit et sans compte.",
@@ -43,6 +49,7 @@ export const PUBLIC_PAGES: Required<PageMeta>[] = [
   {
     path: "/about",
     file: "about.html",
+    source: "src/pages/About/index.tsx",
     title: "À propos de Fastype",
     description:
       "Comment fonctionne Fastype, ce que le site garde de tes données, et qui l'a créé.",
@@ -50,6 +57,7 @@ export const PUBLIC_PAGES: Required<PageMeta>[] = [
   {
     path: "/contact",
     file: "contact.html",
+    source: "src/pages/Contact/index.tsx",
     title: "Contact | Fastype",
     description: "Pose une question, signale un bug ou propose une idée pour Fastype.",
   },

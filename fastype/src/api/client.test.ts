@@ -1,4 +1,5 @@
 import firebase from "firebase/compat/app";
+import "firebase/compat/auth";
 import { apiFetch } from "./client";
 
 const mockUser = (user: unknown) =>

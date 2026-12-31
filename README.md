@@ -11,7 +11,7 @@ Application web pour améliorer sa vitesse et sa précision de frappe au clavier
 - Parcours de 120 leçons et jeux, des deux premières touches aux longs textes, sans compte
 - Test de niveau pour trouver sa leçon de départ
 - Page « Mes progrès » : vitesse, précision, touches ratées, régularité et records
-- Entraînement libre sur des textes de trois niveaux : facile, moyen, difficile
+- Entraînement libre sur des textes de trois niveaux : débutant, intermédiaire, expert
 - Clavier ISO à l'écran qui montre la prochaine touche et le doigt à utiliser
 - Vitesse (mots par minute), précision et durée à la fin de chaque texte
 - Historique des entraînements et graphiques de progression sur 7 et 30 jours

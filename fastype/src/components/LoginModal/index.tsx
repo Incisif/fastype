@@ -1,5 +1,6 @@
-import { MouseEvent, useLayoutEffect, useRef, useState } from "react";
+import { MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
+import { loadFirebase } from "../../api/firebase";
 import googleLogo from "../../assets/Google__G__logo.svg";
 import { googleSignInThunk } from "../../features/user/userThunks";
 import type { AppDispatch } from "../../store/store";
@@ -36,6 +37,11 @@ const LoginModal = ({ onClose, initialMode }: LoginModalProps) => {
     const element = dialog.current;
     element?.showModal();
     return () => element?.close();
+  }, []);
+
+  // Prêt avant le clic : un navigateur bloque la fenêtre Google si elle s'ouvre trop tard.
+  useEffect(() => {
+    loadFirebase().catch(() => undefined);
   }, []);
 
   const run: FormProps["run"] = async (request) => {

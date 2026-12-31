@@ -37,7 +37,7 @@ const Router: React.FC = () => {
       <ScrollToTop />
       <PageMeta />
       <Header />
-      <Suspense fallback={<div>Chargement...</div>}>
+      <Suspense fallback={<main className="fp loading" aria-busy="true"><p>Chargement…</p></main>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/parcours" element={<Parcours />} />
