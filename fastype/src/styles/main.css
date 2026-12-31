@@ -1,32 +1,19 @@
 :root {
-  /* Palette */
-  --orange-color: hsl(35, 100%, 50%);
-
   /* Typography */
   --font-family: "Roboto", sans-serif;
   --white-color: #ffffff;
-  --grey-color: #505050;
 
   /* Surfaces */
   --surface-color: #ffffff;
   --footer-background-color: var(--ink);
   --option-hover-color: #f5f5f5;
-  --input-border-color: #ccc;
 
   /* Shadows */
   --shadow-bar: 0 0 5px 0 rgba(0, 0, 0, 0.2);
-  --shadow-modal: 0 8px 12px rgba(0, 0, 0, 0.3);
 
   /* Messages */
   --success-message-color: #19d4ac;
   --error-message-color: #c62828;
-  --field-error-color: red;
-
-  /* Buttons */
-  --connexion-button-text: grey;
-  --shadow-connexion-button: hsl(35, 15%, 54%);
-  --google-button-text: #0a335c;
-  --shadow-google-button: #215efb;
 
   /* Parcours */
   --font-parcours: Nunito, sans-serif;

@@ -52,12 +52,6 @@ const AccountButton = styled.button`
   }
 `;
 
-// La fenêtre de connexion prend la police du reste du site.
-const ModalFont = styled.div`
-  --font-family: var(--font-parcours);
-  font-family: var(--font-family);
-`;
-
 const Avatar = styled.img`
   width: 1.5rem;
   height: 1.5rem;
@@ -70,7 +64,6 @@ const Header: React.FC = () => {
   const user = useSelector((state: RootState) => state.login.user);
   const stars = totalStars(useProgress());
 
-  const toggleModal = () => setIsModalOpen(!isModalOpen);
   const toggleDropdown = () => setIsDropdownOpen(!isDropdownOpen);
 
   return (
@@ -103,7 +96,7 @@ const Header: React.FC = () => {
                 {user.profilePictureUrl && <Avatar src={user.profilePictureUrl} alt="" />}
               </AccountButton>
             ) : (
-              <AccountButton type="button" onClick={toggleModal}>
+              <AccountButton type="button" onClick={() => setIsModalOpen(true)}>
                 <FontAwesomeIcon icon={faUser} className="short" />
                 <span className="label">Se connecter</span>
               </AccountButton>
@@ -112,11 +105,7 @@ const Header: React.FC = () => {
           </Account>
         </div>
       </header>
-      {isModalOpen && (
-        <ModalFont>
-          <LoginModal onClose={toggleModal} initialMode="login" />
-        </ModalFont>
-      )}
+      {isModalOpen && <LoginModal onClose={() => setIsModalOpen(false)} initialMode="login" />}
     </>
   );
 };
