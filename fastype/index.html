@@ -2,36 +2,38 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Fastype est une application qui vous aide à améliorer votre vitesse de frappe au clavier de manière interactive et amusante."
-    />
-    <title>Fastype</title>
+    <!-- balises de la page : voir src/seo.ts -->
+    <meta name="theme-color" content="#14264a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script type="application/ld+json">
       {
-        "@context": "http://schema.org",
-        "@type": "SoftwareApplication",
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
         "name": "Fastype",
         "url": "https://fastype.desem.dev/",
-        "applicationCategory": "WebApplication",
+        "applicationCategory": "EducationalApplication",
         "operatingSystem": "Tous",
+        "inLanguage": "fr",
+        "isAccessibleForFree": true,
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD",
-          "description": "Application gratuite pour améliorer vos compétences en dactylographie"
+          "priceCurrency": "EUR"
         },
-        "description": "Fastype est une application web interactive conçue pour aider les utilisateurs à améliorer leur vitesse et leur précision en dactylographie. Grâce à une série d'exercices progressifs, les utilisateurs peuvent suivre leur progression et devenir des dactylographes plus efficaces.",
-        "screenshot": "https://i.imgur.com/eoJLsFD.png",
-        "softwareVersion": "1.0",
-        "inLanguage": "fr"
+        "description": "Cours de dactylographie gratuit pour clavier AZERTY : 120 leçons et jeux, test de niveau et suivi des progrès.",
+        "image": "https://fastype.desem.dev/partage.jpg"
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Fastype</h1>
+      <p>Apprends à taper au clavier sans regarder tes mains : 120 leçons et jeux gratuits. Active JavaScript pour commencer.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,10 +1,11 @@
 import React, { Suspense, useLayoutEffect } from "react";
 import {
-  BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType,
+  BrowserRouter, Route, Routes, useLocation, useNavigationType,
 } from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
+import PageMeta from "./PageMeta";
 import ProtectedRoute from "./ProtectedRoute";
 
 // Importations dynamiques
@@ -17,6 +18,7 @@ const Training = React.lazy(() => import("../pages/Training"));
 const About = React.lazy(() => import("../pages/About"));
 const Contact = React.lazy(() => import("../pages/Contact"));
 const Account = React.lazy(() => import("../pages/Account"));
+const NotFound = React.lazy(() => import("../pages/NotFound"));
 const Results = React.lazy(() => import("../pages/Results"));
 
 // Une nouvelle page s'ouvre en haut. Le bouton « retour » garde sa position.
@@ -33,6 +35,7 @@ const Router: React.FC = () => {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <PageMeta />
       <Header />
       <Suspense fallback={<div>Chargement...</div>}>
         <Routes>
@@ -55,7 +58,7 @@ const Router: React.FC = () => {
             path="/results"
             element={<ProtectedRoute component={Results} />}
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
       <Footer />

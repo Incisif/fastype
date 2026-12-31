@@ -9,12 +9,12 @@ RewriteCond %{ENV:HTTPS} !on [NC]
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://fastype.desem.dev%{REQUEST_URI} [R=301,L]
 
-# Un fichier absent répond 404. Toute autre adresse est une page du site.
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/(assets|\.well-known)/
-RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
-RewriteRule ^ /index.html [L]
+# Chaque page publique a son fichier HTML. Les autres pages du site partagent app.html.
+# Un test compare ces adresses à celles du routeur. Le reste répond 404.
+RewriteRule ^(parcours|niveau|about|contact)/?$ /$1.html [L]
+RewriteRule ^parcours/1/?$ /parcours-1.html [L]
+RewriteRule ^(parcours/[0-9]+|progres|training|results|compte)/?$ /app.html [L]
+ErrorDocument 404 /app.html
 
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=15552000"
