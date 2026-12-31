@@ -8,14 +8,19 @@ interface Props {
 }
 
 const HEADER_HEIGHT = 70;
+// Au-delà, le texte défile dans une fenêtre pour que le clavier reste visible.
+const WINDOWED_FROM = 330;
 
 const Phrase = ({ text, state, onClick }: Props) => {
+  const box = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLSpanElement>(null);
   const { at, missed } = state;
 
   // Sur mobile, le clavier cache le bas de l'écran : on garde la lettre visible.
   useEffect(() => {
     if (!at || !current.current) return;
+    // La ligne en cours reste la deuxième de la fenêtre.
+    if (box.current) box.current.scrollTop = current.current.offsetTop - 1.1 * current.current.offsetHeight;
     const { top, bottom } = current.current.getBoundingClientRect();
     const height = window.visualViewport?.height ?? window.innerHeight;
     if (bottom > height - 10 || top < HEADER_HEIGHT) current.current.scrollIntoView?.({ block: "center" });
@@ -31,7 +36,12 @@ const Phrase = ({ text, state, onClick }: Props) => {
   const words = text.match(/[^ ]+ ?| /g) ?? [];
   let index = 0;
   return (
-    <div className={`phrase ${text.length > 110 ? "long" : ""}`} aria-hidden="true" onClick={onClick}>
+    <div
+      ref={box}
+      className={`phrase ${text.length > 110 ? "long" : ""} ${text.length > WINDOWED_FROM ? "windowed" : ""}`}
+      aria-hidden="true"
+      onClick={onClick}
+    >
       {words.map((word, w) => (
         <span key={w} className="w">
           {[...word].map((char) => {

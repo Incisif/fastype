@@ -39,8 +39,8 @@ describe("DropDown Component", () => {
         </MemoryRouter>
       </Provider>
     );
-    expect(screen.getByText("Entraînement")).toBeInTheDocument();
-    expect(screen.getByText("Statistiques")).toBeInTheDocument();
+    expect(screen.getByText("Entraînement libre")).toBeInTheDocument();
+    expect(screen.getByText("Mes entraînements")).toBeInTheDocument();
     expect(screen.getByText("Déconnexion")).toBeInTheDocument();
   });
 
@@ -53,7 +53,7 @@ describe("DropDown Component", () => {
         </MemoryRouter>
       </Provider>
     );
-    expect(queryByText("Entraînement")).not.toBeInTheDocument();
+    expect(queryByText("Entraînement libre")).not.toBeInTheDocument();
   });
 
   

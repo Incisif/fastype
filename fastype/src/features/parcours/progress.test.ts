@@ -57,7 +57,7 @@ describe("progression", () => {
   it("commence là où le test de niveau le conseille", () => {
     expect(chapterForLevel({ speed: 60, accuracy: 70 })).toBe(0);
     expect(chapterForLevel({ speed: 60, accuracy: 98 })).toBe(7);
-    const start = withStart(EMPTY_PROGRESS, 60);
+    const start = withStart(EMPTY_PROGRESS, 60, 1);
     expect(currentLesson(start)).toBe(60);
     expect(isOpen(start, 3)).toBe(true);
   });

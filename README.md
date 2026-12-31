@@ -17,14 +17,15 @@ Application web pour améliorer sa vitesse et sa précision de frappe au clavier
 - Historique des entraînements et graphiques de progression sur 7 et 30 jours
 - Connexion par email ou avec Google
 
-La progression du parcours est gardée dans le navigateur (localStorage). Celle de
-l'entraînement libre est liée au compte.
+La progression du parcours est gardée dans le navigateur (localStorage) et, avec un
+compte, envoyée à l'API pour la retrouver sur ses autres appareils. Les résultats de
+l'entraînement libre sont liés au compte.
 
 ## Technologies
 
 - React 18, TypeScript et Vite
-- Redux Toolkit pour l'état global
-- styled-components pour les styles, Victory pour les graphiques
+- Redux Toolkit pour l'utilisateur connecté
+- styled-components pour les styles
 - Firebase Authentication
 - Jest et Testing Library
 
@@ -57,11 +58,10 @@ s'affiche, mais le navigateur bloque le chargement des textes (CORS).
 fastype/src
 ├── api          appels à l'API et jeton d'authentification
 ├── components   composants d'interface (parcours/ : leçons, jeux et graphiques)
-├── features     slices et thunks Redux (parcours/ : leçons, progression et calculs)
+├── features     données et calculs (parcours, entraînement libre, utilisateur)
 ├── hooks        hooks partagés
 ├── pages        une page par route
-├── router       routes et protection des pages privées
-└── utils        calculs (vitesse, précision, progression)
+└── router       routes et protection des pages privées
 ```
 
 ## Calcul de la vitesse

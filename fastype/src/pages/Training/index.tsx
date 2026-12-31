@@ -1,102 +1,149 @@
-import styled, { css, keyframes } from "styled-components";
-import Main from "../../layouts/MainContent";
-import TypingBox from "../../components/TypingBox";
-import AinsiKeyboard from "../../components/IsoKeyboard";
+import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import Page from "../../components/parcours/Page";
+import SheetScreen from "../../components/parcours/SheetScreen";
+import TextLesson from "../../components/parcours/TextLesson";
+import LevelPicker from "../../components/training/LevelPicker";
+import TrainingResult from "../../components/training/TrainingResult";
+import { TypingResult } from "../../features/parcours/progress";
+import {
+  Level, LevelId, LEVELS, loadTexts, pickText, textsOf, toTrainingSession, TrainingSession,
+  TrainingText,
+} from "../../features/training/training";
 import { RootState } from "../../store/store";
 
-interface Props {
-  $hide?: boolean;
+const LEVEL_KEY = "selectedLevel";
+
+const lastLevel = (): LevelId =>
+  LEVELS.find(({ id }) => id === localStorage.getItem(LEVEL_KEY))?.id ?? "easy";
+
+interface Run {
+  level: Level;
+  text: TrainingText;
+  /** Change à chaque essai, pour repartir de zéro. */
+  attempt: number;
 }
 
-const slideUp = keyframes`
-  0% {
-   ;
-    opacity: 1;
-    ; 
-  }50%{max-height: 150;}
-  100%{
-    ;
-    opacity: 0;
-    height: 0;
-    overflow: hidden;
+const Training = () => {
+  const uid = useSelector((state: RootState) => state.login.user?.uid) ?? "";
+  const [texts, setTexts] = useState<TrainingText[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [level, setLevel] = useState<Level | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
+  const [end, setEnd] = useState<{ result: TypingResult; session: TrainingSession } | null>(null);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      setTexts(await loadTexts());
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const available = texts && level ? textsOf(texts, level.id) : [];
+
+  // Le niveau est choisi et les textes sont arrivés, dans un ordre ou dans l'autre.
+  if (level && available.length > 0 && run?.level !== level) {
+    setRun({ level, text: pickText(available), attempt: 0 });
   }
-`;
-const trnaslateUp = keyframes`
-    0% {
-        transform: translateY(0%);
-    }
-    100%{
-        transform: translateY(-100px);
-    }
-    `;
 
-const TrainingContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-`;
-const TitleContainer = styled.div<Props>`
-  width: 100%;
-  overflow: hidden;
-  height: 100px;
-  text-align: center;
+  const leave = () => {
+    setEnd(null);
+    setRun(null);
+    setLevel(null);
+  };
+  const start = (next: Run) => {
+    setEnd(null);
+    setRun(next);
+  };
 
-  ${(props) =>
-    props.$hide &&
-    css`
-      animation: ${slideUp} 2s ease forwards;
-    `}
-`;
-const Title = styled.h2<Props>`
-  margin-top: 2rem;
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--dark-blue-color);
-  ${(props) =>
-    props.$hide &&
-    css`
-      animation: ${trnaslateUp} 2s ease forwards;
-    `}
-`;
-const SubTitle = styled.h3<Props>`
-  margin-top: 1rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--dark-blue-color);
-  ${(props) =>
-    props.$hide &&
-    css`
-      animation: ${trnaslateUp} 2s ease forwards;
-    `}
-`;
+  if (!level) {
+    return (
+      <Page>
+        <LevelPicker
+          last={lastLevel()}
+          onPick={(picked) => {
+            localStorage.setItem(LEVEL_KEY, picked.id);
+            setLevel(picked);
+          }}
+        />
+      </Page>
+    );
+  }
 
-const Training: React.FC = () => {
-  const selectedLevel = useSelector(
-    (state: RootState) => state.session.selectedLevel
-  );
-  const isLevelSelected = !!selectedLevel;
-  const userName = useSelector(
-    (state: RootState) => state.login.user
-  )?.firstName;
+  if (!run) {
+    const empty = texts !== null;
+    return (
+      <Page>
+        <SheetScreen chapter={level.chapter} className="result">
+          {failed || empty ? (
+            <div role="alert">
+              <h1>{empty ? "Aucun texte à ce niveau" : "Les textes n'ont pas pu être chargés"}</h1>
+              <p className="tip">
+                {empty ? "Choisis un autre niveau." : "Vérifie ta connexion, puis réessaie."}
+              </p>
+            </div>
+          ) : (
+            <p className="tip" role="status">Chargement du texte…</p>
+          )}
+          <div className="cta">
+            {failed && (
+              <button type="button" className="go" onClick={() => void load()}>
+                Réessayer
+              </button>
+            )}
+            <button type="button" className="quiet" onClick={leave}>
+              Changer de niveau
+            </button>
+          </div>
+        </SheetScreen>
+      </Page>
+    );
+  }
+
+  const restart = () => start({ ...run, attempt: run.attempt + 1 });
+  const next =
+    available.length > 1
+      ? () => start({ level, text: pickText(available, run.text), attempt: run.attempt + 1 })
+      : undefined;
 
   return (
-    <Main>
-      <TrainingContainer>
-        <TitleContainer $hide={isLevelSelected}>
-          <Title $hide={isLevelSelected}>
-            Prêt pour l'entraînement {userName} ?
-          </Title>
-          <SubTitle $hide={isLevelSelected}>
-            Commence par sélectionner ton niveau !
-          </SubTitle>
-        </TitleContainer>
-
-        <TypingBox />
-        <AinsiKeyboard />
-      </TrainingContainer>
-    </Main>
+    <Page>
+      {end ? (
+        <TrainingResult
+          uid={uid}
+          chapter={level.chapter}
+          {...end}
+          onNext={next}
+          onRestart={restart}
+          onLeave={leave}
+        />
+      ) : (
+        <TextLesson
+          key={run.attempt}
+          title={run.text.title}
+          text={run.text.content}
+          chapter={level.chapter}
+          onEnd={(result) =>
+            setEnd({ result, session: toTrainingSession(run.text, result, new Date()) })
+          }
+          onBack={leave}
+          onRestart={restart}
+          tools={
+            next && (
+              <button type="button" onClick={next}>
+                Autre texte
+              </button>
+            )
+          }
+        />
+      )}
+    </Page>
   );
 };
 

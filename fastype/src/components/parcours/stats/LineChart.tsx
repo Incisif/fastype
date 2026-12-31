@@ -9,7 +9,7 @@ interface Props {
   color: string;
   min: number;
   max: number;
-  goal: number;
+  goal?: number;
 }
 
 const HEIGHT = 230;
@@ -75,7 +75,7 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
             <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end">{Math.round(tick)}</text>
           </g>
         ))}
-        {goal <= max && (
+        {goal !== undefined && goal <= max && (
           <>
             <path d={`M${LEFT} ${y(goal)}H${width - RIGHT}`} stroke="#7b8aa3" strokeDasharray="4 5" />
             <text className="goal" x={LEFT + 4} y={y(goal) + 17}>objectif {goal}</text>

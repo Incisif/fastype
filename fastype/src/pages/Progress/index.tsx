@@ -7,36 +7,30 @@ import Bar from "../../components/parcours/stats/Bar";
 import CalendarPanel from "../../components/parcours/stats/CalendarPanel";
 import { dateText, percent, plural, practiceTime } from "../../components/parcours/stats/format";
 import KeysPanel from "../../components/parcours/stats/KeysPanel";
-import LineChart from "../../components/parcours/stats/LineChart";
+import PeriodPicker from "../../components/parcours/stats/PeriodPicker";
+import { compare, splitByPeriod } from "../../components/parcours/stats/period";
+import ScoreCharts from "../../components/parcours/stats/ScoreCharts";
 import SessionsTable from "../../components/parcours/stats/SessionsTable";
+import SyncNote from "../../components/parcours/stats/SyncNote";
 import TextLesson from "../../components/parcours/TextLesson";
 import { FINGER_NAMES } from "../../features/parcours/keyboardMap";
-import { COURSE, LESSONS } from "../../features/parcours/lessons";
+import { COURSE, isGame, LESSONS } from "../../features/parcours/lessons";
 import {
   currentLesson, getProgress, saveProgress, Session, TARGETED, TypingResult,
   useProgress, withResult,
 } from "../../features/parcours/progress";
 import {
-  addDays, average, buildDrill, byDay, calendar, countKeys, errorRate, exampleSessions,
+  average, buildDrill, calendar, countKeys, errorRate, exampleSessions,
   startOfDay, streaks, textsOnly, typedChars, weakKeys,
 } from "../../features/parcours/stats";
 
 const LAKE = 2;
-const ALL = 0;
-const PERIODS = [
-  { days: 7, label: "7 jours" },
-  { days: 30, label: "30 jours" },
-  { days: ALL, label: "Tout" },
-];
 const FINGER_ORDER = [0, 1, 2, 3, 5, 6, 7, 8, 9];
 
-const compare = (now: number, before: Session[], value: "speed" | "accuracy", unit: string, days: number) => {
-  if (days === ALL) return "depuis le début";
-  if (!before.length) return "pas encore de comparaison";
-  const gap = now - average(before, value);
-  const reference = `par rapport aux ${days} jours d'avant`;
-  if (!gap) return `stable ${reference}`;
-  return `${gap > 0 ? "+" : "−"}${unit === "point" ? plural(Math.abs(gap), unit) : `${Math.abs(gap)} ${unit}`} ${reference}`;
+const nameOf = (session: Session) => {
+  const lesson = LESSONS[session.lesson];
+  if (!lesson) return "Touches ciblées";
+  return `${lesson.index + 1}. ${isGame(lesson.kind) ? lesson.name : `${lesson.cap} : ${lesson.name}`}`;
 };
 
 /** Un exercice fabriqué avec les touches les plus ratées. */
@@ -85,8 +79,10 @@ const Progress = () => {
     () => (example ? exampleSessions(today) : progress.sessions),
     [example, today, progress.sessions]
   );
-  const from = period === ALL ? 0 : startOfDay(addDays(today, 1 - period));
-  const sessions = useMemo(() => all.filter((s) => s.date >= from), [all, from]);
+  const { sessions, before } = useMemo(
+    () => splitByPeriod(all, period, today),
+    [all, period, today]
+  );
   const { chars, physical, fingers } = useMemo(() => countKeys(sessions), [sessions]);
 
   if (drill) {
@@ -120,16 +116,10 @@ const Progress = () => {
     );
   }
 
-  const beforeStart = startOfDay(addDays(from, -period));
-  const before = period === ALL ? [] : all.filter((s) => s.date >= beforeStart && s.date < from);
   const texts = textsOnly(sessions);
   const speed = average(texts, "speed");
   const accuracy = average(sessions, "accuracy");
   const streak = streaks(all, now);
-  const speeds = byDay(texts, "speed");
-  const accuracies = byDay(sessions, "accuracy");
-  const lowest = Math.min(...accuracies.map((p) => p.value));
-  const fastest = Math.max(...speeds.map((p) => p.value));
   const goal = LESSONS[example ? all[all.length - 1].lesson : currentLesson(progress)].goal;
   const weak = weakKeys(chars);
   const record = textsOnly(all)
@@ -145,19 +135,9 @@ const Progress = () => {
         <div className="wrap">
           <div className="shead">
             <h1>Mes progrès</h1>
-            <div className="period" role="group" aria-label="Période">
-              {PERIODS.map(({ days, label }) => (
-                <button
-                  key={days}
-                  type="button"
-                  aria-pressed={days === period}
-                  onClick={() => setPeriod(days)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <PeriodPicker value={period} onChange={setPeriod} />
           </div>
+          {!example && <SyncNote />}
           {example && (
             <p className="demo">
               Ce sont des données d'exemple.{" "}
@@ -201,38 +181,7 @@ const Progress = () => {
                 </div>
               </dl>
 
-              <div className="duo">
-                <section className="panel">
-                  <h2>Vitesse</h2>
-                  <p>Moyenne par jour, en mots par minute</p>
-                  {speeds.length ? (
-                    <LineChart
-                      points={speeds}
-                      label="Vitesse moyenne par jour"
-                      unit="mots/min"
-                      color="#1f6fb2"
-                      min={0}
-                      max={Math.ceil((Math.max(fastest, goal) + 4) / 10) * 10}
-                      goal={goal}
-                    />
-                  ) : (
-                    <p>Termine un texte pour voir ta courbe.</p>
-                  )}
-                </section>
-                <section className="panel">
-                  <h2>Précision</h2>
-                  <p>Lettres justes du premier coup, par jour</p>
-                  <LineChart
-                    points={accuracies}
-                    label="Précision par jour"
-                    unit="%"
-                    color="#0f6e5c"
-                    min={Math.max(0, Math.min(80, Math.floor((lowest - 3) / 10) * 10))}
-                    max={100}
-                    goal={95}
-                  />
-                </section>
-              </div>
+              <ScoreCharts sessions={sessions} timed={texts} goal={goal} />
 
               <KeysPanel physical={physical} weak={weak} onDrill={() => setDrill(weak.map((k) => k.char))} />
 
@@ -306,7 +255,7 @@ const Progress = () => {
               </dl>
             </section>
           </div>
-          {sessions.length > 0 && <SessionsTable key={`${period}-${example}`} sessions={sessions} />}
+          {sessions.length > 0 && <SessionsTable key={`${period}-${example}`} sessions={sessions} heading="Leçon" nameOf={nameOf} />}
         </div>
       </section>
     </Page>
