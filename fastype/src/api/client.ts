@@ -2,7 +2,7 @@ import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
 import { initFirebase } from "../firebaseConfig";
 
-const API_URL = "https://us-central1-text-hub-api.cloudfunctions.net/api";
+const API_URL = "https://us-central1-text-hub-api.cloudfunctions.net/apiV2";
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
