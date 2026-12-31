@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { gameStars } from "../../../features/parcours/progress";
 import { Balloon, FallingStar } from "../icons";
-import { createTally, GameProps, prefersStill, repeatShuffled, startingSpeed } from "./gameInfo";
+import { balloonSpeed, createTally, GameProps, prefersStill, repeatShuffled, startingSpeed } from "./gameInfo";
 import GameInput from "./GameInput";
 import GameScreen from "./GameScreen";
 
@@ -26,6 +26,9 @@ interface Rules {
   words: string[];
   atOnce: number;
   unit: string;
+  /** Accélération après une cible attrapée tôt, et vitesse maximale. */
+  faster: number;
+  maxPace: number;
   /** Durée du trajet, en secondes. */
   duration: (word: string) => number;
   /** Hauteur dans le ciel, en pixels depuis le haut. */
@@ -39,22 +42,27 @@ const BALLOONS = [
 ];
 
 const rulesFor = ({ kind, text, goal }: GameProps["lesson"]): Rules => {
-  const speed = startingSpeed(goal);
   if (kind === "etoiles") {
+    const speed = startingSpeed(goal);
     return {
       words: repeatShuffled(text.split(" "), 36),
       atOnce: 4,
       unit: "étoiles",
+      faster: 1.12,
+      maxPace: 4,
       duration: () => Math.max(2.4, 1.4 + (4 * 12) / speed),
       height: (progress, field) => -70 + progress * (field - 40),
       draw: () => <FallingStar />,
     };
   }
+  const speed = balloonSpeed(goal);
   const atOnce = speed < 15 ? 3 : 4;
   return {
     words: repeatShuffled(text.split(" "), 20),
     atOnce,
     unit: "ballons",
+    faster: 1.02,
+    maxPace: 1.2,
     // Le temps de taper tous les mots visibles à ta vitesse.
     duration: (word) => Math.min(20, Math.max(3.5, 1.5 + (atOnce * (word.length + 0.5) * 12) / speed)),
     height: (progress, field) => field - 90 - progress * (field + 60),
@@ -83,7 +91,7 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
   end.current = onEnd;
 
   useEffect(() => {
-    const { words, atOnce, duration, height, unit } = rules;
+    const { words, duration, height, unit, faster, maxPace } = rules;
     const still = prefersStill();
     const tally = createTally();
     const timers: number[] = [];
@@ -99,11 +107,14 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
 
     const flying = () => all.filter((target) => !target.caught);
     const refresh = () => setTargets([...all]);
+    const laneCount = () => Math.max(3, Math.floor((field.current?.clientWidth ?? 0) / LANE_WIDTH));
+    // Jamais plus de cibles que de colonnes : sur téléphone, elles se cacheraient.
+    const atOnce = Math.min(rules.atOnce, laneCount());
     const fieldHeight = () => field.current?.clientHeight ?? 0;
 
     const launch = (progress: number) => {
       const width = field.current?.clientWidth ?? 0;
-      const lanes = Math.max(3, Math.floor(width / LANE_WIDTH));
+      const lanes = laneCount();
       const free = Array.from({ length: lanes }, (_, i) => i).filter(
         (lane) => !flying().some((target) => target.lane === lane)
       );
@@ -133,7 +144,7 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
         hit++;
         setHits(hit);
         // Attrapé tôt : on a de l'avance, le jeu accélère.
-        if (target.progress < 0.5) pace = Math.min(4, pace * 1.12);
+        if (target.progress < 0.5) pace = Math.min(maxPace, pace * faster);
         target.caught = true;
         timers.push(
           window.setTimeout(() => {
@@ -211,7 +222,7 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
     <GameScreen lesson={lesson} live={`${hits} / ${rules.words.length}`} paused={paused} onBack={onBack}>
       <div
         ref={field}
-        className={`field ${lesson.kind} ${shaking ? "oops" : ""}`}
+        className={`field ${lesson.kind} ${targets.some((t) => t.typed && !t.caught) ? "aiming" : ""} ${shaking ? "oops" : ""}`}
         onAnimationEnd={(event) => event.target === event.currentTarget && setShaking(false)}
       >
         {targets.map((target) => (
@@ -224,7 +235,8 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
             {rules.draw(target.id)}
             <span>
               <u>{target.word.slice(0, target.typed)}</u>
-              {target.word.slice(target.typed)}
+              {target.typed > 0 && <b>{target.word[target.typed]}</b>}
+              {target.word.slice(target.typed && target.typed + 1)}
             </span>
           </div>
         ))}

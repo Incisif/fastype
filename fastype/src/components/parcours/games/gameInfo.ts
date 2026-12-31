@@ -25,6 +25,14 @@ export const startingSpeed = (goal: number) => {
   return Math.min(90, Math.max(goal, 0.9 * mean));
 };
 
+/**
+ * Vitesse de départ des montgolfières. Elle reste sous ta vitesse habituelle, car il faut
+ * aussi lire et choisir, et proche de l'objectif du chapitre : les premières leçons répètent
+ * deux touches et donnent une vitesse trop flatteuse.
+ */
+export const balloonSpeed = (goal: number) =>
+  Math.max(goal, Math.min(2.5 * goal, 0.8 * startingSpeed(goal)));
+
 /** Mélange la liste et la répète jusqu'à la longueur voulue, sans doublon de suite. */
 export const repeatShuffled = (list: string[], length: number) => {
   const out: string[] = [];
