@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { apiFetch } from "../../api/client";
 
 interface FetchError {
   message: string;
@@ -22,15 +22,13 @@ export const fetchTexts = createAsyncThunk<
   { rejectValue: FetchError }
 >("texts/fetch", async (selectedLevel, { rejectWithValue }) => {
   try {
-    const response = await axios.get(
-      "https://us-central1-text-hub-api.cloudfunctions.net/api/texte/getAllTexts"
-    );
-    const texts = response.data;
+    const response = await apiFetch("/texte/getAllTexts");
+    const texts: Text[] = await response.json();
 
     let filteredTexts = texts;
     if (selectedLevel) {
       filteredTexts = texts.filter(
-        (text: Text) => text.difficulty === selectedLevel
+        (text) => text.difficulty === selectedLevel
       );
     }
 

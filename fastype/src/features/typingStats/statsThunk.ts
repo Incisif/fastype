@@ -1,19 +1,14 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { ApiError, apiFetch } from "../../api/client";
+import { SessionStat } from "../../utils/sessionResults";
 
-interface SessionStats {
-  wpm?: number;
-  accuracy?: number;
-  duration?: number;
-  totalKeystrokes?: number;
-  errors?: number;
-  date?: string;
-  level?: string;
-  textName?: string;
-}
 interface UpdateSessionStatsArgs {
   userId: string;
-  sessionStats: SessionStats;
+  sessionStats: Partial<SessionStat>;
 }
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Une erreur inconnue est survenue";
 
 export const updateSessionStatsThunk = createAsyncThunk(
   "stats/updateSessionStats",
@@ -22,53 +17,31 @@ export const updateSessionStatsThunk = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const response = await fetch(
-        `https://us-central1-text-hub-api.cloudfunctions.net/api/user/updateSessionStats/${userId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ sessionStats }),
-        }
+      const response = await apiFetch(
+        `/user/updateSessionStats/${encodeURIComponent(userId)}`,
+        { method: "PUT", body: { sessionStats }, authenticated: true }
       );
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(
-          `HTTP error! status: ${response.status}, message: ${errorData}`
-        );
-      }
-
       return await response.json();
     } catch (error) {
-      if (error instanceof Error) {
-        console.log("Error:", error.message);
-        return rejectWithValue(error.message);
-      }
+      return rejectWithValue(errorMessage(error));
     }
   }
 );
 
-export const fetchSessionStatsThunk = createAsyncThunk(
-  "stats/fetchSessionStats",
-  async (userId: string, { rejectWithValue }) => {
-    try {
-      const response = await fetch(
-        `https://us-central1-text-hub-api.cloudfunctions.net/api/user/getSessionStats/${userId}`
-      );
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(
-          `HTTP error! status: ${response.status}, message: ${errorData}`
-        );
-      }
-      return await response.json();
-    } catch (error) {
-      if (error instanceof Error) {
-        console.log("Error:", error.message);
-        return rejectWithValue(error.message);
-      }
-    }
+export const fetchSessionStatsThunk = createAsyncThunk<
+  SessionStat[],
+  string,
+  { rejectValue: string }
+>("stats/fetchSessionStats", async (userId, { rejectWithValue }) => {
+  try {
+    const response = await apiFetch(
+      `/user/getSessionStats/${encodeURIComponent(userId)}`,
+      { authenticated: true }
+    );
+    return await response.json();
+  } catch (error) {
+    // The API answers 404 when the user hasn't completed any session yet.
+    if (error instanceof ApiError && error.status === 404) return [];
+    return rejectWithValue(errorMessage(error));
   }
-);
+});

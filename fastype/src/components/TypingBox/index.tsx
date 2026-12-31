@@ -7,6 +7,7 @@ import React, {
   useCallback,
 } from "react";
 import { useSelector } from "react-redux";
+import useSessionControls from "../../hooks/useSessionControls";
 import { RootState, useAppDispatch } from "../../store/store";
 import { selectText } from "../../features/text/textSlice";
 import {
@@ -18,7 +19,6 @@ import {
   setEndingTime,
   setIsFirstChar,
   setStatsUpdated,
-  resetTypingStats,
 } from "../../features/typingStats/typingStatsSlice";
 import {
   // Typing session actions for managing the current typing session state
@@ -26,8 +26,6 @@ import {
   setCurrentCharPosition,
   setIsTypingComplete,
   setTranslateY,
-  resetSession,
-  setExiting,
   setSelectedLevel,
 } from "../../features/typingSession/typingSessionSlice";
 
@@ -40,6 +38,10 @@ import { fetchTexts } from "../../features/text/textThunk";
 import CardLevelSelect from "../LevelSelector";
 import { updateSessionStatsThunk } from "../../features/typingStats/statsThunk";
 import { calculateDurationInSeconds } from "../../utils/calculateTypingStats";
+import {
+  isExpectedCharacter,
+  isTypedCharacter,
+} from "../../utils/typingInput";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRedo, faForward } from "@fortawesome/free-solid-svg-icons";
 
@@ -232,7 +234,6 @@ const TypingBox: React.FC = () => {
 
   //LOCAL STATES
   const [isDeadKey, setIsDeadKey] = useState<boolean>(false);
-  const [deadKeyChar, setDeadKeyChar] = useState<string>("");
   const [containerWidth, setContainerWidth] = useState(0);
   const [lines, setLines] = useState<LineType[]>([]);
 
@@ -399,29 +400,22 @@ const TypingBox: React.FC = () => {
     }
   }, [words, numberOfCharsPossibleInLine, lines, createLinesAndStartIndices]);
 
-  const handleSpecialKeys = (key: string) => {
-    // Handles dead keys and modifier keys, preventing them from affecting typing stats.
-    if (key === "Dead") {
-      if (isDeadKey) {
-        setDeadKeyChar((prevChar) => prevChar + key);
-      } else {
-        setIsDeadKey(true);
-        setDeadKeyChar(key);
-      }
-      return true;
-    }
-
-    return (
-      key === "Shift" ||
-      key === "CapsLock" ||
-      key === "AltGraph" ||
-      key === "Control"
-    );
-  };
-
   //HANDLERS
+  const { handleReset, handleNext } = useSessionControls(typingBoxRef);
+
   const handleKeyPress = (event: React.KeyboardEvent) => {
-    // Processes each keypress to update typing progress, handling special cases and marking completion.
+    // Processes each typed character to update typing progress and mark completion.
+
+    // Keys pressed on a button inside the box must keep their native behavior.
+    if (event.target !== event.currentTarget) return;
+    if (isTypingComplete || text.length === 0) return;
+
+    if (event.key === "Dead") {
+      setIsDeadKey(true);
+      return;
+    }
+    if (!isTypedCharacter(event)) return;
+
     event.preventDefault();
 
     if (isFirstChar) {
@@ -431,37 +425,18 @@ const TypingBox: React.FC = () => {
 
     if (currentCharPosition + 1 === text.length) {
       dispatch(setEndingTime(Date.now()));
-    }
-
-    if (handleSpecialKeys(event.key)) {
-      return;
-    }
-
-    if (currentCharPosition + 1 === text.length) {
-      dispatch(setEndingTime(Date.now()));
       dispatch(setIsTypingComplete(true));
     }
 
-    const char = text.charAt(currentCharPosition);
-    let newStatus = "incorrect";
-
     dispatch(updateCharsTyped(currentCharPosition + 1));
 
-    let isCorrectChar = false;
-    if (event.key === char || event.key === char.toUpperCase()) {
-      newStatus = "correct";
-      isCorrectChar = true;
-    }
-
-    if (isDeadKey) {
-      const combinedChar = deadKeyChar + event.key;
-      if (combinedChar === char) {
-        newStatus = "correct";
-        isCorrectChar = true;
-      }
-      setIsDeadKey(false);
-      setDeadKeyChar("");
-    }
+    const isCorrectChar = isExpectedCharacter(
+      event.key,
+      text.charAt(currentCharPosition),
+      isDeadKey
+    );
+    const newStatus = isCorrectChar ? "correct" : "incorrect";
+    setIsDeadKey(false);
 
     if (isCorrectChar) {
       dispatch(updateCorrectChars(1));
@@ -491,33 +466,6 @@ const TypingBox: React.FC = () => {
       return "current";
     }
     return charStatuses[charIndex] || null;
-  };
-
-  const handleReset = () => {
-    // Resets typing session and stats, preparing for a new session after a delay.
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
-  };
-
-  const handleNext = () => {
-    // Advances to the next typing session, fetching new text based on the selected level.
-    dispatch(setExiting(true));
-    setTimeout(() => {
-      dispatch(resetSession());
-      dispatch(resetTypingStats());
-      dispatch(setTranslateY(0));
-      dispatch(fetchTexts(selectedLevel));
-      dispatch(setExiting(false));
-      dispatch(setIsFirstChar(true));
-      typingBoxRef.current?.focus();
-    }, 1000);
   };
 
   const handleOnClickSettings = () => {

@@ -2,12 +2,9 @@ import { AppDispatch, RootState } from "../../store/store";
 import { useDispatch, useSelector } from "react-redux";
 
 import { fetchSessionStatsThunk } from "../../features/typingStats/statsThunk";
-import {
-  calculateAverage,
-  calculateLast7DaysAverage,
-  calculateOverallPreviousAverage,
-} from "../../utils/calculateTypingStats";
-import { useEffect, useState, useCallback } from "react";
+import { calculateDurationInMinutesAndSeconds } from "../../utils/calculateTypingStats";
+import { buildResults } from "../../utils/sessionResults";
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowTrendUp,
@@ -22,31 +19,12 @@ import easyLevelIcon from "../../assets/easy_icon.webp";
 import MyChart from "../../components/MultiMetricTimeChart";
 import { device } from "../../styles/breakpoints";
 
-interface SessionStat {
-  wpm: number;
-  accuracy: number;
-  date: string;
-  timeInSecond: number;
-  level: string;
-  textTitle: string;
-  last7DaysAverageWPM: number;
-  previousAverageWPM: number;
-  last7DaysAverageAccuracy: number;
-  previous7DaysAverageAccuracy: number;
-}
-
 interface Difficulty {
   [key: string]: string;
 }
 
 interface StyledHistoryLineProps {
   $isEven: boolean;
-}
-
-interface ChartData {
-  date: Date;
-  wpm: number;
-  accuracy: number;
 }
 
 const ResultsContainer = styled.div`
@@ -299,158 +277,75 @@ const AccuracyLegendWrapper = styled.div`
   margin-bottom: 1rem;
 `;
 
+const StatusMessage = styled.p`
+  margin: 2rem 0;
+  font-size: 1.2rem;
+`;
+
+const difficultyIcons: Difficulty = {
+  easy: easyLevelIcon,
+  medium: mediumLevelIcon,
+  hard: hardLevelIcon,
+};
+
+const DialProgress = ({ value }: { value: number }) => {
+  if (value < 0) {
+    return (
+      <StyledNegativeDialProgress>
+        {value}
+        <FontAwesomeIcon icon={faArrowTrendDown} />
+      </StyledNegativeDialProgress>
+    );
+  }
+  return (
+    <StyledPositiveDialProgress>
+      {value > 0 ? `+${value}` : value}
+      {value > 0 && <FontAwesomeIcon icon={faArrowTrendUp} />}
+    </StyledPositiveDialProgress>
+  );
+};
+
 const Results: React.FC = () => {
-  const [averageSpeed, setAverageSpeed] = useState(0);
-  const [averageAccuracy, setAverageAccuracy] = useState(0);
-  const [accuracyProgress, setAccuracyProgress] = useState(0);
-  const [speedProgress, setSpeedProgress] = useState(0);
-  const [groupedSessions, setGroupedSessions] = useState<{
-    [key: string]: SessionStat[];
-  }>({});
-  const [weeklyData, setWeeklyData] = useState<ChartData[]>([]);
-  const [monthlyData, setMonthlyData] = useState<ChartData[]>([]);
+  const [results, setResults] = useState(() => buildResults([]));
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(
+    "loading"
+  );
 
   const uid = useSelector((state: RootState) => state.login.user?.uid);
   const dispatch: AppDispatch = useDispatch();
 
-  const difficultyIcons: Difficulty = {
-    easy: easyLevelIcon,
-    medium: mediumLevelIcon,
-    hard: hardLevelIcon,
-  };
-
-  function sortedSessionsByDate(sessions: SessionStat[]) {
-    return sessions.sort((a, b) => {
-      const dateA = new Date(a.date);
-      const dateB = new Date(b.date);
-      return dateB.getTime() - dateA.getTime();
-    });
-  }
-  const groupSessionsByDate = useCallback((sessions: SessionStat[]) => {
-    const sortedSessions = sortedSessionsByDate(sessions);
-
-    return sortedSessions.reduce(
-      (acc: { [key: string]: SessionStat[] }, session: SessionStat) => {
-        const date = session.date.split("T")[0];
-        if (!acc[date]) {
-          acc[date] = [];
-        }
-        acc[date].push(session);
-        return acc;
-      },
-      {}
-    );
-  }, []);
-
   useEffect(() => {
+    if (!uid) return;
+    let isCurrent = true;
+
     const fetchStats = async () => {
-      if (uid) {
-        const action = await dispatch(fetchSessionStatsThunk(uid));
-        const sessions = action.payload as SessionStat[];
-        const grouped = groupSessionsByDate(sessions);
-        setGroupedSessions(grouped);
-        const totalWPM = sessions.reduce(
-          (acc, session) => acc + session.wpm,
-          0
-        );
-        const averageWPM = calculateAverage(totalWPM, sessions.length);
-        const totalAccuracy = sessions.reduce(
-          (acc, session) => acc + session.accuracy,
-          0
-        );
-        const averageAccuracy = calculateAverage(
-          totalAccuracy,
-          sessions.length
-        );
-        const last7DaysAverageWPM =
-          calculateLast7DaysAverage(sessions).averageWpm;
-        const previousAverageWPM =
-          calculateOverallPreviousAverage(sessions).averageWpm;
-        const last7DaysAverageAccuracy =
-          calculateLast7DaysAverage(sessions).averageAccuracy;
-        const previousAverageAccuracy =
-          calculateOverallPreviousAverage(sessions).averageAccuracy;
-        const accuracyProgress =
-          last7DaysAverageAccuracy - previousAverageAccuracy;
-        const speedProgress = last7DaysAverageWPM - previousAverageWPM;
-        setAverageSpeed(averageWPM);
-        setAverageAccuracy(averageAccuracy);
-
-        setAccuracyProgress(accuracyProgress);
-        setSpeedProgress(speedProgress);
-
-        const today = new Date();
-        const sevenDaysAgo = new Date(today);
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-        const thirtyDaysAgo = new Date(today);
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-       
-
-        const filteredWeeklyData = sessions
-          .filter((session) => {
-            const sessionDate = new Date(session.date);
-            return sessionDate >= sevenDaysAgo && sessionDate <= today;
-          })
-          .map((session) => ({
-            date: new Date(session.date),
-            wpm: session.wpm,
-            accuracy: session.accuracy,
-          }));
-
-          const filteredMonthlyData = sessions
-          .filter((session) => {
-            const sessionDate = new Date(session.date);
-            return sessionDate >= thirtyDaysAgo && sessionDate <= today;
-          })
-          .map((session) => ({
-            date: new Date(session.date), // Créez un objet Date pour la propriété date
-            wpm: session.wpm,
-            accuracy: session.accuracy,
-          }));
-        
-
-        const initialWeeklyData = Array.from({ length: 7 }).map((_, index) => {
-          const date = new Date(today);
-          date.setDate(date.getDate() - (6 - index));
-          return {
-            date: new Date(date),
-            wpm: 0,
-            accuracy: 0,
-          };
-        });
-
-        initialWeeklyData.forEach((data, index) => {
-          const realData = filteredWeeklyData.find((d) => {
-            return (
-              d.date.toISOString().split("T")[0] ===
-              data.date.toISOString().split("T")[0]
-            );
-          });
-          if (realData) {
-            initialWeeklyData[index] = realData;
-          } else if (index > 0) {
-            initialWeeklyData[index].wpm = initialWeeklyData[index - 1].wpm;
-            initialWeeklyData[index].accuracy =
-              initialWeeklyData[index - 1].accuracy;
-          }
-        });
-        setWeeklyData(initialWeeklyData);
-        console.log(initialWeeklyData);
-        setMonthlyData(filteredMonthlyData);
+      setStatus("loading");
+      const action = await dispatch(fetchSessionStatsThunk(uid));
+      if (!isCurrent) return;
+      if (fetchSessionStatsThunk.fulfilled.match(action)) {
+        setResults(buildResults(action.payload));
+        setStatus("ready");
+      } else {
+        setStatus("failed");
       }
     };
-
     fetchStats();
-  }, [uid, dispatch, groupSessionsByDate]);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [uid, dispatch]);
+
+  const { average, progress, groupedSessions, weeklyData, monthlyData } =
+    results;
+  const hasSessions = Object.keys(groupedSessions).length > 0;
 
   // Afficher les sessions groupées
   const renderSessions = () => {
     return Object.entries(groupedSessions).map(([date, sessions]) => (
       <GroupedSessions key={date}>
         <StyledDate>
-          {new Date(date).toLocaleDateString("fr-FR", {
+          {new Date(`${date}T00:00`).toLocaleDateString("fr-FR", {
             day: "numeric",
             month: "long",
             year: "numeric",
@@ -467,7 +362,13 @@ const Results: React.FC = () => {
             <div> {session.textTitle}</div>
             <div>Précision: {session.accuracy}%</div>
             <div>MPM: {session.wpm}</div>
-            <div>Durée: {Math.round(session.timeInSecond / 60)} minutes</div>
+            <div>
+              Durée:{" "}
+              {calculateDurationInMinutesAndSeconds(
+                0,
+                session.timeInSecond * 1000
+              )}
+            </div>
 
             <DifficultyIcon
               src={difficultyIcons[session.level]}
@@ -487,23 +388,13 @@ const Results: React.FC = () => {
             <GlobalAverage>
               <SectionSubTitle>Vitesse </SectionSubTitle>
               <GaugeContainer>
-                <WpmGauge num={averageSpeed} value="mpm"></WpmGauge>
+                <WpmGauge num={average.wpm} value="mpm"></WpmGauge>
               </GaugeContainer>
               <Caption>Moyenne générale</Caption>
             </GlobalAverage>
             <Progress>
               <SectionSubTitle>Progression </SectionSubTitle>
-              {speedProgress > 0 ? (
-                <StyledPositiveDialProgress>
-                  +{speedProgress}
-                  <FontAwesomeIcon icon={faArrowTrendUp} />
-                </StyledPositiveDialProgress>
-              ) : (
-                <StyledNegativeDialProgress>
-                  {speedProgress}
-                  <FontAwesomeIcon icon={faArrowTrendDown} />
-                </StyledNegativeDialProgress>
-              )}
+              <DialProgress value={progress.wpm} />
 
               <Caption>7 derniers jours</Caption>
             </Progress>
@@ -512,23 +403,13 @@ const Results: React.FC = () => {
             <GlobalAverage>
               <SectionSubTitle>Précision</SectionSubTitle>
               <GaugeContainer>
-                <WpmGauge num={averageAccuracy} value="%"></WpmGauge>
+                <WpmGauge num={average.accuracy} value="%"></WpmGauge>
               </GaugeContainer>
               <Caption>Moyenne générale</Caption>
             </GlobalAverage>
             <Progress>
               <SectionSubTitle>Progression </SectionSubTitle>
-              {accuracyProgress > 0 ? (
-                <StyledPositiveDialProgress>
-                  +{accuracyProgress}
-                  <FontAwesomeIcon icon={faArrowTrendUp} />
-                </StyledPositiveDialProgress>
-              ) : (
-                <StyledNegativeDialProgress>
-                  {accuracyProgress}
-                  <FontAwesomeIcon icon={faArrowTrendDown} />
-                </StyledNegativeDialProgress>
-              )}
+              <DialProgress value={progress.accuracy} />
 
               <Caption>7 derniers jours</Caption>
             </Progress>
@@ -539,17 +420,30 @@ const Results: React.FC = () => {
             <HistorySectionSubTitle>
               Derniers entraînements
             </HistorySectionSubTitle>
+            {status === "loading" && (
+              <StatusMessage role="status">Chargement...</StatusMessage>
+            )}
+            {status === "failed" && (
+              <StatusMessage role="alert">
+                Impossible de charger tes résultats. Réessaie plus tard.
+              </StatusMessage>
+            )}
+            {status === "ready" && !hasSessions && (
+              <StatusMessage>
+                Aucun entraînement pour l'instant. Lance-toi !
+              </StatusMessage>
+            )}
             {renderSessions()}
           </SessionsHistory>
           <ProgressGraphicsContainer>
             <Legend>
               <AccuracyLegendWrapper>
                 <AccuracyLegendCircle />
-                <div>Vitesse</div>
+                <div>Précision</div>
               </AccuracyLegendWrapper>
               <AccuracyLegendWrapper>
                 <SpeedLegendCircle />
-                <div>Précision</div>
+                <div>Vitesse</div>
               </AccuracyLegendWrapper>
             </Legend>
             <SectionSubTitle>Progression</SectionSubTitle>

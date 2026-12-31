@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import Header from "../components/header";
+import Footer from "../components/footer";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -29,6 +29,7 @@ const Router: React.FC = () => {
             path="/results"
             element={<ProtectedRoute component={Results} />}
           />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
       <Footer />
