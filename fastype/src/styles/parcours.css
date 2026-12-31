@@ -194,6 +194,11 @@
 .fp .panel { background: var(--white); border-radius: 20px; padding: 24px 26px; margin-bottom: 20px; min-width: 0; }
 .fp .panel h2 { font-size: 1.35rem; font-weight: 900; letter-spacing: -.015em; line-height: 1.25; }
 .fp .panel h2 + p { color: var(--ink-soft); margin-bottom: 14px; }
+.fp .prose { max-width: 760px; }
+.fp .prose .panel { margin-top: 18px; }
+.fp .prose .panel p { color: var(--ink); margin-bottom: 12px; }
+.fp .prose .panel p:last-child { margin-bottom: 0; }
+.fp .prose .panel a { color: var(--ink); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .fp .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
 .fp .chart { position: relative; min-height: 230px; }
 .fp .chart svg { display: block; touch-action: pan-y; }
@@ -299,6 +304,12 @@
   .fp .big .star { width: 68px; height: 68px; }
   .fp .big .star:nth-child(2) { width: 90px; height: 90px; }
   .fp .lhead { gap: 10px; }
+}
+/* Très petits téléphones : tout l'en-tête doit tenir. */
+@media (max-width: 374px) {
+  .fp.top .wrap { width: calc(100% - 20px); gap: 8px; }
+  .fp.top nav { gap: 8px; }
+  .fp.top nav a { font-size: .8125rem; padding: 6px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fp *, .fp *::before, .fp *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
