@@ -8,11 +8,17 @@ Application web pour améliorer sa vitesse et sa précision de frappe au clavier
 
 ## Fonctionnalités
 
-- Entraînement sur des textes de trois niveaux : facile, moyen, difficile
+- Parcours de 120 leçons et jeux, des deux premières touches aux longs textes, sans compte
+- Test de niveau pour trouver sa leçon de départ
+- Page « Mes progrès » : vitesse, précision, touches ratées, régularité et records
+- Entraînement libre sur des textes de trois niveaux : facile, moyen, difficile
 - Clavier ISO à l'écran qui montre la prochaine touche et le doigt à utiliser
 - Vitesse (mots par minute), précision et durée à la fin de chaque texte
 - Historique des entraînements et graphiques de progression sur 7 et 30 jours
 - Connexion par email ou avec Google
+
+La progression du parcours est gardée dans le navigateur (localStorage). Celle de
+l'entraînement libre est liée au compte.
 
 ## Technologies
 
@@ -50,8 +56,8 @@ s'affiche, mais le navigateur bloque le chargement des textes (CORS).
 ```
 fastype/src
 ├── api          appels à l'API et jeton d'authentification
-├── components   composants d'interface
-├── features     slices et thunks Redux
+├── components   composants d'interface (parcours/ : leçons, jeux et graphiques)
+├── features     slices et thunks Redux (parcours/ : leçons, progression et calculs)
 ├── hooks        hooks partagés
 ├── pages        une page par route
 ├── router       routes et protection des pages privées

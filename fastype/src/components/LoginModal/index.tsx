@@ -19,21 +19,22 @@ type LoginModalProps = {
 };
 
 const Content = styled.div`
-  position: absolute;
+  position: fixed;
   z-index: 99;
   display: flex;
   flex-direction: column;
   top: 50%;
   left: 50%;
-  width: 500px;
-  height: 620px;
-  background-color: white;
+  width: min(500px, 100vw - 24px);
+  height: min(660px, 100vh - 24px);
+  overflow-y: auto;
+  background-color: var(--surface-color);
   backdrop-filter: blur(18px);
   transform: translate(-50%, -50%);
   border-radius: 10px;
   padding: 1rem;
 
-  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-modal);
   h2 {
     color: var(--grey-color);
     font-size: 24px;
@@ -69,7 +70,7 @@ const FormWrapper = styled.div`
   justify-content: space-around;
   align-items: center;
   color: var(--grey-color);
-  padding: 0 3rem;
+  padding: 0 clamp(0.25rem, 6vw, 3rem);
 `;
 
 const StyledForm = styled.form`
@@ -87,11 +88,11 @@ const StyledForm = styled.form`
   input {
     padding: 10px;
     font-size: 16px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--input-border-color);
     border-radius: 4px;
   }
   button {
-    color: white;
+    color: var(--white-color);
     margin-top: 2.5rem;
   }
   #rememberme {
@@ -119,10 +120,8 @@ const ForgotPasswordLink = styled.button`
   margin-top: 0.5rem;
 `;
 const StyledSignUpLink = styled.a`
-  position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: center;
+  margin: 1.2rem 0 1rem;
   text-decoration: none;
   font-size: 1rem;
   cursor: pointer;
@@ -295,9 +294,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
           <h2>Connexion</h2>
           <ThreeDButton
             onClick={handleGoogleSignIn}
-            $backgroundColor="white"
-            $shadowColor="#215EFB"
-            color="#0A335C"
+            $backgroundColor="var(--surface-color)"
+            $shadowColor="var(--shadow-google-button)"
+            color="var(--google-button-text)"
             type="button"
           >
             {" "}
@@ -318,14 +317,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
               }}
               autoComplete="email"
             />
-            {errors.email && <div style={{ color: "red" }}>{errors.email}</div>}
+            {errors.email && <div style={{ color: "var(--field-error-color)" }}>{errors.email}</div>}
 
             <PasswordInput
               onChange={(e) => setPassword(e.target.value)}
               value={password}
             />
             {errors.password && (
-              <div style={{ color: "red" }}>{errors.password}</div>
+              <div style={{ color: "var(--field-error-color)" }}>{errors.password}</div>
             )}
             <ForgotPasswordLink type="button" onClick={handleForgotPassword}>
               Mot de passe oublié ?
@@ -334,7 +333,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
               type="submit"
               $backgroundColor="var(--orange-color)"
               $shadowColor="var(--shadow-connexion-button)"
-              color="grey"
+              color="var(--connexion-button-text)"
               data-testid="connection-button"
             >
               Connexion
@@ -358,9 +357,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
           <h2>Inscription</h2>
           <ThreeDButton
             onClick={handleGoogleSignIn}
-            $backgroundColor="white"
-            $shadowColor="#215EFB"
-            color="#0A335C"
+            $backgroundColor="var(--surface-color)"
+            $shadowColor="var(--shadow-google-button)"
+            color="var(--google-button-text)"
             type="button"
             data-testid="inscription-button"
           >
@@ -382,7 +381,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
               }}
               autoComplete="email"
             />
-            {errors.email && <div style={{ color: "red" }}>{errors.email}</div>}
+            {errors.email && <div style={{ color: "var(--field-error-color)" }}>{errors.email}</div>}
             <NameWrapper>
               <NameInputWrapper>
                 <label htmlFor="signUpLastName">Nom</label>
@@ -398,7 +397,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
                   autoComplete="family-name"
                 />
                 {errors.lastName && (
-                  <div style={{ color: "red" }}>{errors.lastName}</div>
+                  <div style={{ color: "var(--field-error-color)" }}>{errors.lastName}</div>
                 )}
               </NameInputWrapper>
 
@@ -416,7 +415,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
                   autoComplete="given-name"
                 />
                 {errors.firstName && (
-                  <div style={{ color: "red" }}>{errors.firstName}</div>
+                  <div style={{ color: "var(--field-error-color)" }}>{errors.firstName}</div>
                 )}
               </NameInputWrapper>
             </NameWrapper>
@@ -429,14 +428,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, initialMode }) => {
               value={signUpPassword}
             />
             {errors.password && (
-              <div style={{ color: "red" }}>{errors.password}</div>
+              <div style={{ color: "var(--field-error-color)" }}>{errors.password}</div>
             )}
 
             <ThreeDButton
               type="submit"
               $backgroundColor="var(--orange-color)"
               $shadowColor="var(--shadow-connexion-button)"
-              color="grey"
+              color="var(--connexion-button-text)"
             >
               Inscription
             </ThreeDButton>

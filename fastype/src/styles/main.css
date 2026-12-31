@@ -1,46 +1,112 @@
 :root {
-  --primary-color: #4f5458;
+  /* Palette */
   --orange-color: hsl(35, 100%, 50%);
   --violet-color: #a661ff;
   --dark-violet-color: #5914b1;
-  --blue-color:#0f5bff;
-  --typing-box-background-color: #faf8f8;
-  --light-green-color:hsl(167, 78%, 47%);
-  --red-color:#FF3060;
-  --light-grey-color: #7c7b7b;
+  --blue-color: #0f5bff;
+  --light-green-color: hsl(167, 78%, 47%);
+  --red-color: #ff3060;
+  --dark-blue-color: #0a335c;
 
-  /*Fonts colors*/
+  /* Typography */
+  --font-family: "Roboto", sans-serif;
   --white-color: #ffffff;
   --grey-color: #505050;
   --light-grey-color: #595959;
-  --dark-blue-color: #0A335C;
 
-  /*Buttons colors*/
-  --Next-button-color: var(--dark-violet-color);
-  --Retry-button-color: var(--dark-violet-color);
+  /* Surfaces */
+  --surface-color: #ffffff;
+  --card-background-color: #faf8f8;
+  --footer-background-color: var(--ink);
+  --history-line-color: #e2e2e2;
+  --history-border-color: #adadad;
+  --option-hover-color: #f5f5f5;
+  --input-border-color: #ccc;
+
+  /* Shadows */
+  --shadow-bar: 0 0 5px 0 rgba(0, 0, 0, 0.2);
+  --shadow-card: 0px 10px 10px rgba(0, 0, 0, 0.15);
+  --shadow-tab: 0px 10px 6px rgba(0, 0, 0, 0.15);
+  --shadow-step: 0 0 10px 0 rgba(0, 0, 0, 0.2);
+  --shadow-modal: 0 8px 12px rgba(0, 0, 0, 0.3);
+  --shadow-level: 4px 4px 10px 0px rgba(0, 0, 0, 0.25);
+  --shadow-level-hover: 8px 8px 20px 0px rgba(0, 0, 0, 0.2);
+
+  /* Header title */
+  --title-gradient-start: #6c95ff;
+  --title-gradient-end: #0e50fa;
+
+  /* Messages */
+  --success-message-color: #19d4ac;
+  --error-message-color: #c62828;
+  --field-error-color: red;
+  --negative-progress-color: var(--red-color);
+
+  /* Buttons */
+  --next-button-color: var(--dark-violet-color);
+  --retry-button-color: var(--dark-violet-color);
   --connexion-button: var(--orange-color);
+  --connexion-button-text: grey;
   --shadow-connexion-button: hsl(35, 15%, 54%);
+  --google-button-text: #0a335c;
+  --shadow-google-button: #215efb;
 
-  /*Dial colors*/
+  /* Typing */
+  --char-current-color: #57d6fe;
+  --char-correct-color: #aefd9a;
+  --char-incorrect-color: #fd9aa6;
+  --progress-bar-color: #328ffc;
+
+  /* Levels */
+  --level-easy-color: #049eff;
+  --level-medium-color: #ffa600;
+  --level-hard-color: #dd1449;
+  --level-pro-color: green;
+  --level-con-color: red;
+
+  /* Keyboard: one color per finger */
+  --key-color: #e9e9e9;
+  --key-label-color: #9d9c9c;
+  --finger-left-pinky-color: #c9c8ff;
+  --finger-left-ring-color: #acf3c7;
+  --finger-left-middle-color: #ffbdca;
+  --finger-left-index-color: #99e9e5;
+  --finger-right-index-color: #ffeb99;
+  --finger-right-middle-color: #ffbdca;
+  --finger-right-ring-color: #ffd599;
+  --finger-right-pinky-color: #acf3c7;
+  --finger-thumb-color: #57d6fe;
+
+  /* Result dials */
   --timing-stroke-color: hsl(167, 78%, 47%);
-  --spedd-stroke-color: hsl(35, 100%, 50%);
+  --speed-stroke-color: hsl(35, 100%, 50%);
   --accuracy-stroke-color: hsl(35, 100%, 50%);
 
-  /*Drop down colors*/
+  /* Charts */
+  --chart-speed-color: var(--orange-color);
+  --chart-accuracy-color: var(--violet-color);
+  --chart-tick-color: #000;
 
-  --option-hover-color: #f5f5f5;
+  /* Scrollbar */
+  --scrollbar-track-color: #f1f1f1;
+  --scrollbar-thumb-color: #888;
+  --scrollbar-thumb-hover-color: #555;
 
-  /*Loader colors*/
+  /* Parcours */
+  --font-parcours: Nunito, sans-serif;
+  --ink: #14264a;
+  --ink-soft: #46587c;
+  --white: #ffffff;
+  --mist: #eaf5fc;
+  --orange: #ff713d;
+  --orange-deep: #c84315;
+  --good: #0f6e5c;
+  --bad: #b3213a;
+  --star: #ffc53d;
+
+  /* Loader */
   --first-ball-color: var(--violet-color);
   --second-ball-color: var(--light-green-color);
   --third-ball-color: var(--orange-color);
-  --fourth-ball-color: var(--blue-color);
-
-  /*Average Cards*/
-  --avevrage-card-background-color: #faf8f8;
-  --negative-progress-color: var(--red-color);
-
-  /* Sessions history */
-  --session-history-background-color: #faf8f8;
-  --styled-history-line-color: #e2e2e2;
+  --fourth-ball-color: red;
 }

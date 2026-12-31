@@ -20,7 +20,7 @@ const Styled3DButton = styled.button<ThreeDButtonProps>`
   border-radius: 5px;
   padding: 5px 10px;
   gap: 10px;
-  font-family: "Roboto", sans-serif;
+  font-family: var(--font-family);
   font-size: 1.2rem;
   background-color: ${(props) => props.$backgroundColor};
   color: ${(props) => props.color};

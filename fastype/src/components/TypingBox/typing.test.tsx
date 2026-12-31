@@ -94,4 +94,16 @@ describe("TypingBox typing", () => {
     const button = box.querySelector("button")!;
     expect(fireEvent.keyDown(button, { key: "Enter" })).toBe(true);
   });
+
+  test("scrolls from the fifth line, but not for the last two", async () => {
+    // jsdom has no layout: the box is 0px wide, so each word gets its own line.
+    const { store, press } = await setup("a b c d e f g");
+    const type = (keys: string) => [...keys].forEach((key) => press(key));
+    type("a b c d");
+    expect(store.getState().session.translateY).toBe(0);
+    type(" ");
+    expect(store.getState().session.translateY).toBe(49);
+    type("e f ");
+    expect(store.getState().session.translateY).toBe(49);
+  });
 });

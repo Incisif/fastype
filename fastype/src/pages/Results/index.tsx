@@ -58,10 +58,10 @@ const AverageSection = styled.section`
   display: flex;
   width: 48%;
   height: 20rem;
-  background-color: var(--avevrage-card-background-color);
+  background-color: var(--card-background-color);
   color: var(--grey-color);
   border-radius: 10px;
-  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-card);
   margin-bottom: 2rem;
   @media ${device.sm} {
     width: 100%;
@@ -136,10 +136,10 @@ const StyledNegativeDialProgress = styled(StyledDialProgress)`
 const SessionsHistory = styled.div`
   display: flex;
   flex-direction: column;
-  background-color: var(--session-history-background-color);
+  background-color: var(--card-background-color);
   border-radius: 10px;
   padding: 2rem;
-  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-card);
   width: 60%;
   height: 50rem;
   overflow-y: scroll;
@@ -151,12 +151,12 @@ const SessionsHistory = styled.div`
   /* Rendre le fond de la piste transparent */
   &::-webkit-scrollbar-track {
     background: transparent;
-    box-shadow: inset 1px 0 0 0 #f1f1f1;
+    box-shadow: inset 1px 0 0 0 var(--scrollbar-track-color);
   }
 
   /* Styles pour le pouce de la barre de défilement */
   &::-webkit-scrollbar-thumb {
-    background: #888;
+    background: var(--scrollbar-thumb-color);
     border-radius: 10px;
     /* Ajouter un décalage intérieur pour le pouce */
     border: 2px solid transparent;
@@ -164,12 +164,12 @@ const SessionsHistory = styled.div`
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: var(--scrollbar-thumb-hover-color);
   }
 
   /* Styles pour Firefox */
   scrollbar-width: thin;
-  scrollbar-color: #888 transparent;
+  scrollbar-color: var(--scrollbar-thumb-color) transparent;
 
   @media ${device.lg} {
     width: 100%;
@@ -203,11 +203,11 @@ const HistoryLine = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
-  border-top: 1px solid #adadad;
+  border-top: 1px solid var(--history-border-color);
 `;
 const StyledHistoryLine = styled(HistoryLine)<StyledHistoryLineProps>`
   background-color: ${(props) =>
-    props.$isEven ? "var(--styled-history-line-color)" : "none"};
+    props.$isEven ? "var(--history-line-color)" : "none"};
 `;
 
 const DifficultyIcon = styled.img`
@@ -233,10 +233,10 @@ const ProgressGraphicsContainer = styled.div`
   flex-direction: column;
   width: 36%;
   height: 50rem;
-  background-color: var(--session-history-background-color);
+  background-color: var(--card-background-color);
   border-radius: 10px;
   padding: 2rem;
-  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-card);
   @media ${device.lg} {
     width: 100%;
     height: 100%;
@@ -266,10 +266,10 @@ const LegendCircle = styled.div`
   margin-right: 0.5rem;
 `;
 const AccuracyLegendCircle = styled(LegendCircle)`
-  background-color: var(--violet-color);
+  background-color: var(--chart-accuracy-color);
 `;
 const SpeedLegendCircle = styled(LegendCircle)`
-  background-color: var(--orange-color);
+  background-color: var(--chart-speed-color);
 `;
 const AccuracyLegendWrapper = styled.div`
   display: flex;

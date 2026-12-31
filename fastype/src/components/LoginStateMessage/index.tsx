@@ -8,8 +8,8 @@ const MessageContainer = styled.div<{ $isError: boolean }>`
   position: fixed; 
   right: 1rem;
   top: 1rem;
-  color: ${(props) => (props.$isError ? "#c62828" : "#19d4ac")};
-  background-color: white;
+  color: ${(props) => (props.$isError ? "var(--error-message-color)" : "var(--success-message-color)")};
+  background-color: var(--surface-color);
   border-radius: 5px;
   padding: 1rem;
   border: 1px solid;

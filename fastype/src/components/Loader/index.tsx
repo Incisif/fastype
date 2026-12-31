@@ -14,16 +14,16 @@ const shadowRolling = keyframes`
     box-shadow: 140px 0 var(--first-ball-color), 120px 0 var(--second-ball-color), 100px 0 var(--third-ball-color), 0px 0 rgba(255, 255, 255, 0);
   }
   50% {
-    box-shadow: 160px 0 var(--first-ball-color), 140px 0 var(--second-ball-color), 120px 0 var(--third-ball-color), 100px 0 red;
+    box-shadow: 160px 0 var(--first-ball-color), 140px 0 var(--second-ball-color), 120px 0 var(--third-ball-color), 100px 0 var(--fourth-ball-color);
   }
   62% {
-    box-shadow: 200px 0 rgba(255, 255, 255, 0), 160px 0 var(--second-ball-color), 140px 0 var(--third-ball-color), 120px 0 red;
+    box-shadow: 200px 0 rgba(255, 255, 255, 0), 160px 0 var(--second-ball-color), 140px 0 var(--third-ball-color), 120px 0 var(--fourth-ball-color);
   }
   75% {
-    box-shadow: 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 160px 0 var(--third-ball-color), 140px 0 red;
+    box-shadow: 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 160px 0 var(--third-ball-color), 140px 0 var(--fourth-ball-color);
   }
   87% {
-    box-shadow: 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 160px 0 red;
+    box-shadow: 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 160px 0 var(--fourth-ball-color);
   }
   100% {
     box-shadow: 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0), 200px 0 rgba(255, 255, 255, 0);
@@ -40,7 +40,7 @@ const StyledLoader = styled.span`
   top: 50%;
   left: 40%;
   transform: translate(-50%, -50%);
-  color: #fff;
+  color: var(--white-color);
   box-sizing: border-box;
   animation: ${shadowRolling} 2s linear infinite;
 `;

@@ -6,11 +6,12 @@ import { device } from "../../styles/breakpoints";
 
 
 const FooterContent = styled.div`
-  width: 100vw;
+  --font-family: var(--font-parcours);
+  width: 100%;
   height: 12.5rem;
   display: flex;
   align-items: center;
-  background-color: #4f5458;
+  background-color: var(--footer-background-color);
 `;
 const ContentWrapper = styled.div`
 max-width: 1228px;
@@ -34,13 +35,13 @@ const LinksWrapper = styled.div`
   }
 `;
 const FooterLinks = styled(Link)`
-  font-family: "Roboto", sans-serif;
-  color: #ffffff;
+  font-family: var(--font-family);
+  color: var(--white-color);
   cursor: pointer;
 `;
 const ExternalLink = styled.a`
-  font-family: "Roboto", sans-serif;
-  color: #ffffff;
+  font-family: var(--font-family);
+  color: var(--white-color);
 `;
 const IconWrapper = styled.div`
   display: flex;
@@ -48,14 +49,14 @@ const IconWrapper = styled.div`
   gap: 10px;
 `;
 const Icon = styled(FontAwesomeIcon)`
-  color: #ffffff;
+  color: var(--white-color);
   font-size: 1rem;
   margin-right: 20px;
   cursor: pointer;
 `;
 const Title = styled.h2`
-  font-family: "Roboto", sans-serif;
-  color: #ffffff;
+  font-family: var(--font-family);
+  color: var(--white-color);
   font-size: 1.2rem;
   font-weight: 500;
   margin-bottom: 10px;

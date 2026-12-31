@@ -4,7 +4,10 @@ import { SessionStat } from "../../utils/sessionResults";
 
 interface UpdateSessionStatsArgs {
   userId: string;
-  sessionStats: Partial<SessionStat>;
+  sessionStats: Partial<SessionStat> & {
+    totalChars: number;
+    correctChars: number;
+  };
 }
 
 const errorMessage = (error: unknown) =>
