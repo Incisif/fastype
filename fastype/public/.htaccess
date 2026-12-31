@@ -1,5 +1,6 @@
 # Envoyé par deploy.sh. Les règles du site : HTTPS, protections, cache, pages.
-Options -Indexes
+# Sans -MultiViews, Apache prend /parcours/2 pour parcours.html et répond 404.
+Options -Indexes -MultiViews
 RewriteEngine On
 
 # Toujours en HTTPS (trois tests, pour ne jamais tourner en boucle), sauf pour le renouvellement du certificat.
