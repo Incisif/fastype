@@ -50,3 +50,13 @@ test("le titre et les balises suivent la page", () => {
   expect(document.querySelector('meta[name="robots"]')).toBeNull();
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://fastype.desem.dev/niveau");
 });
+
+test("l'adresse en www renvoie vers l'adresse du site, sauf pour le certificat", () => {
+  expect(readFileSync("public/.htaccess", "utf8")).toContain(
+    [
+      "RewriteCond %{HTTP_HOST} ^www\\. [NC]",
+      "RewriteCond %{REQUEST_URI} !^/\\.well-known/",
+      "RewriteRule ^ https://fastype.desem.dev%{REQUEST_URI} [R=301,L]",
+    ].join("\n")
+  );
+});
