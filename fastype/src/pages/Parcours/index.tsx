@@ -1,12 +1,14 @@
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GameIcon } from "../../components/parcours/icons";
+import Notice from "../../components/parcours/Notice";
 import Page from "../../components/parcours/Page";
 import Scene from "../../components/parcours/Scene";
 import { Stars } from "../../components/parcours/Stars";
 import { COURSE, isGame, Lesson, LESSONS } from "../../features/parcours/lessons";
 import { currentLesson, isOpen, totalStars, useProgress } from "../../features/parcours/progress";
 import { skyOf } from "../../features/parcours/scenery";
+import { useRedirectNotice } from "../../hooks/useRedirectNotice";
 
 const FIRST_NIGHT_CHAPTER = 6;
 
@@ -20,7 +22,8 @@ const Parcours = () => {
   const progress = useProgress();
   const current = currentLesson(progress);
   const currentKey = useRef<HTMLButtonElement>(null);
-  const [message, setMessage] = useState("");
+  const { notice, clearNotice } = useRedirectNotice();
+  const [message, setMessage] = useState(notice);
   const isNew = !progress.from && totalStars(progress) === 0;
 
   // On arrive directement sur la leçon à faire.
@@ -31,6 +34,11 @@ const Parcours = () => {
   const choose = (index: number) => {
     if (isOpen(progress, index)) navigate(`/parcours/${index + 1}`);
     else setMessage("Termine d'abord les leçons précédentes.");
+  };
+
+  const closeMessage = () => {
+    setMessage("");
+    clearNotice();
   };
 
   return (
@@ -100,7 +108,7 @@ const Parcours = () => {
           </section>
         );
       })}
-      <p className="sr" role="status">{message}</p>
+      <Notice text={message} onClose={closeMessage} />
     </Page>
   );
 };

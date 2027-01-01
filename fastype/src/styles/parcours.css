@@ -31,6 +31,10 @@
 .fp .go:active { box-shadow: none; transform: translateY(2px); }
 .fp .quiet { font-weight: 750; padding: 12px 8px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
+/* Message en bas de l'écran */
+.fp .notice { position: fixed; left: 50%; bottom: 20px; z-index: 9; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); display: flex; align-items: center; gap: 8px 18px; padding: 10px 10px 10px 20px; border-radius: 14px; background: var(--white); color: var(--ink); font-weight: 700; box-shadow: 0 6px 24px #14264a40; }
+.fp .notice button { flex: none; min-height: 44px; padding: 0 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+
 /* Étoiles */
 .fp .stars { display: inline-flex; gap: 2px; }
 .fp .star { width: 18px; height: 18px; fill: transparent; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }

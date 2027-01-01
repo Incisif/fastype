@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import HiddenInput from "../../components/parcours/HiddenInput";
 import Keyboard from "../../components/parcours/Keyboard";
+import Notice from "../../components/parcours/Notice";
 import Page from "../../components/parcours/Page";
 import Phrase from "../../components/parcours/Phrase";
 import Scene from "../../components/parcours/Scene";
 import { LESSONS } from "../../features/parcours/lessons";
 import { totalStars, useProgress } from "../../features/parcours/progress";
+import useAuth from "../../hooks";
 import { useLessonTyping } from "../../hooks/useLessonTyping";
+import { useRedirectNotice } from "../../hooks/useRedirectNotice";
 
 const WORD = "bonjour";
 const LAVENDER = 1;
@@ -42,6 +45,8 @@ const FirstWord = () => {
 const Home = () => {
   const navigate = useNavigate();
   const started = totalStars(useProgress()) > 0;
+  const { isAuthenticated } = useAuth();
+  const { notice, clearNotice } = useRedirectNotice();
 
   return (
     <Page>
@@ -69,6 +74,7 @@ const Home = () => {
           <FirstWord />
         </div>
       </section>
+      <Notice text={isAuthenticated ? "" : notice} onClose={clearNotice} />
     </Page>
   );
 };
