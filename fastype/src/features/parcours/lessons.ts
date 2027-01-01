@@ -1,7 +1,7 @@
 // Le parcours : 8 chapitres de 15 leçons.
 // Une ligne : [touche affichée, nom, type, touches nouvelles, texte].
 // Règle : une leçon n'utilise que des touches déjà apprises (vérifié par lessons.test.ts).
-export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague" | "pont";
+export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague" | "pont" | "fenetres";
 export type LessonKind = "touches" | "mots" | "phrase" | GameKind;
 type Row = [cap: string, name: string, kind: LessonKind, keys: string, text: string];
 
@@ -150,7 +150,7 @@ export const COURSE: Chapter[] = [
       ["Phrase", "Une conversation", "phrase", "", "Tu as vu l'heure ? Il est tard ! D'accord, j'arrive : garde-moi une place."],
       ["Jeu", "La course", "course", "", "Le soleil descend derrière le village. Les cloches sonnent, puis tout devient calme."],
       ["Phrase", "Au marché", "phrase", "", "Bonjour ! Vous avez des cerises ? Oui, elles viennent d'arriver. Goûtez-les, c'est offert."],
-      ["Jeu", "Montgolfières", "ballons", "", "Paris Marie Brest Hugo Lyon Zoé Rennes Nadia Dijon Paul Nantes Claire Lille Victor"],
+      ["Jeu", "Les fenêtres du soir", "fenetres", "", "La lune monte. Le chat dort. Il fait froid ! La soupe fume. Où est Victor ? Qui frappe ici ? Tu viens, Lina ? Zoé joue dehors. Paul rentre tard. Alice lit encore. Bonne nuit, Théo. Viens, c'est prêt ! Les cloches sonnent. Hugo ferme l'atelier. Le village s'endort. Minuit sonne bientôt. Karim chante doucement. Bonsoir, madame Dubois."],
     ],
   },
   {

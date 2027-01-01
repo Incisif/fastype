@@ -6,10 +6,11 @@ import { GameKind, LESSONS } from "../../../features/parcours/lessons";
 import { store } from "../../../store/store";
 import BridgeGame from "./BridgeGame";
 import CatGame from "./CatGame";
-import { GameProps } from "./gameInfo";
+import { GameProps, phrasesOf } from "./gameInfo";
 import MemoryGame from "./MemoryGame";
 import RaceGame from "./RaceGame";
 import WaveGame from "./WaveGame";
+import WindowsGame from "./WindowsGame";
 
 const onEnd = jest.fn();
 
@@ -251,5 +252,60 @@ describe("Le pont de bois", () => {
     wait(90000);
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 0, falls: 3, stars: 0 } });
+  });
+});
+
+describe("Les fenêtres du soir", () => {
+  const TEXT = LESSONS.find((l) => l.kind === "fenetres")!.text;
+  const phrase = (container: HTMLElement) => container.querySelector(".phrase")?.textContent ?? "";
+
+  test("chaque phrase de la leçon a trois mots", () => {
+    const phrases = phrasesOf(TEXT);
+    expect(phrases.length).toBeGreaterThanOrEqual(7);
+    phrases.forEach((text) => expect(text.replace(/ [!?]$/, "").split(" ")).toHaveLength(3));
+  });
+
+  test("sept phrases sans faute éclairent tout le village", () => {
+    const { container } = play(WindowsGame, "fenetres", TEXT);
+    wait(200000);
+    expect(screen.getByText("0 / 21")).toBeInTheDocument();
+    for (let i = 0; i < 7; i++) type(phrase(container));
+    expect(phrase(container)).toContain("Tout est éclairé");
+    wait(4000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 21, count: 21, stars: 3 } });
+  });
+
+  test("le « ! » et l'espace qui le précède vont avec le dernier mot", () => {
+    play(WindowsGame, "fenetres", "Il fait froid !");
+    type("Il fait froid");
+    expect(screen.getByText("2 / 21")).toBeInTheDocument();
+    type(" !");
+    expect(screen.getByText("3 / 21")).toBeInTheDocument();
+  });
+
+  test("une faute éteint une fenêtre, une phrase sans faute la rallume", () => {
+    play(WindowsGame, "fenetres", "Le chat dort.");
+    type("Le chat ");
+    expect(screen.getByText("2 / 21")).toBeInTheDocument();
+    type("###");
+    expect(screen.getByText("1 / 21")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Une fenêtre s'éteint");
+    type("dort.");
+    expect(screen.getByText("2 / 21")).toBeInTheDocument();
+    type("Le chat dort.");
+    expect(screen.getByText("6 / 21")).toBeInTheDocument();
+  });
+
+  test("la nuit arrête la partie, mais pas pendant la pause", () => {
+    play(WindowsGame, "fenetres", TEXT);
+    type("#");
+    fireEvent.blur(screen.getByRole("textbox"));
+    wait(150000);
+    expect(onEnd).not.toHaveBeenCalled();
+    fireEvent.focus(screen.getByRole("textbox"));
+    wait(150000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 0, stars: 0 } });
   });
 });

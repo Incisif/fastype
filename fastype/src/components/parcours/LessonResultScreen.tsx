@@ -38,6 +38,14 @@ const adviceFor = (index: number, result: LessonResult, stars: number) => {
       "Le chat repart avec une seule plume.",
     ][stars];
   }
+  if (result.game && LESSONS[index].kind === "fenetres") {
+    return [
+      "Il faut 13 fenêtres pour continuer. La précision d'abord.",
+      "C'est gagné. La deuxième étoile demande 17 fenêtres.",
+      "Presque tout le village\u00a0! La troisième étoile demande 20 fenêtres.",
+      "Le village peut dormir tranquille.",
+    ][stars];
+  }
   if (result.game?.falls !== undefined) {
     return [
       "Trois plongeons, c'est trop. Va doucement\u00a0: une faute coûte une planche.",

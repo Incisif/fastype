@@ -11,6 +11,7 @@ export const GAME_INFO: Record<GameKind, { title: string; rule: string; scene: n
   chat: { title: "À pas de chat", rule: "Chaque mot réveille un pigeon. Une faute fait foncer le chat !", scene: 6 },
   vague: { title: "Avant la vague", rule: "Tape chaque mot avant la vague. Une faute la fait avancer d'un coup !", scene: 4 },
   pont: { title: "Le pont de bois", rule: "Chaque mot pose une planche devant le hérisson. Une faute en casse une !", scene: 3 },
+  fenetres: { title: "Les fenêtres du soir", rule: "Chaque mot allume une fenêtre avant la nuit. Une faute en éteint une !", scene: 5 },
 };
 
 export interface GameProps {
@@ -89,3 +90,6 @@ export const recordWith = (score: number) => {
 /** Nombre de mots à taper pour tenir la vitesse visée par le chapitre. */
 export const pigeonGoal = (words: string[], goal: number) =>
   Math.round((goal * 5 * (CAT_TIME / 60) * words.length) / words.join("").length);
+
+/** Découpe un texte en phrases, signe de fin compris. */
+export const phrasesOf = (text: string) => (text.match(/[^.!?]+[.!?]/g) ?? [text]).map((phrase) => phrase.trim());
