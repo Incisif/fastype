@@ -10,6 +10,7 @@ import { knownKeys, Lesson as LessonData, LESSONS } from "../../features/parcour
 import {
   getProgress, isOpen, LessonResult, saveProgress, withResult,
 } from "../../features/parcours/progress";
+import { NoticeState } from "../../hooks/useRedirectNotice";
 
 const GAMES = {
   ballons: FlyingGame,
@@ -62,11 +63,20 @@ const LessonRunner = ({ lesson }: { lesson: LessonData }) => {
   return <Game key={attempt} lesson={lesson} onEnd={end} onBack={leave} />;
 };
 
+const closedNotice = (lesson: LessonData | undefined, open: number): NoticeState => ({
+  notice: lesson
+    ? `La leçon ${lesson.index + 1} est encore verrouillée. Termine d'abord la leçon ${open + 1}.`
+    : `Cette leçon n'existe pas. Le parcours en compte ${LESSONS.length}.`,
+});
+
 /** Adresse : /parcours/12 pour la leçon 12. */
 const Lesson = () => {
   const { number } = useParams();
-  const lesson = LESSONS[Number(number) - 1];
-  if (!lesson || !isOpen(getProgress(), lesson.index)) return <Navigate to="/parcours" replace />;
+  const lesson: LessonData | undefined = LESSONS[Number(number) - 1];
+  const progress = getProgress();
+  if (!lesson || !isOpen(progress, lesson.index)) {
+    return <Navigate to="/parcours" replace state={closedNotice(lesson, progress.open)} />;
+  }
   return (
     <Page>
       <LessonRunner key={lesson.index} lesson={lesson} />
