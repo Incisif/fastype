@@ -27,9 +27,11 @@ const Phrase = ({ text, state, onClick }: Props) => {
   }, [at]);
 
   const classFor = (i: number) => {
-    if (i < at) return missed.has(i) ? "c fixed" : "c done";
-    if (i > at) return "c";
-    return `c now ${text[i] === " " ? "space" : ""} ${missed.has(i) ? "wrong" : ""}`;
+    // Un espace garde la même largeur avant, pendant et après la frappe : sinon les mots changent de ligne.
+    const base = text[i] === " " ? "c space" : "c";
+    if (i < at) return `${base} ${missed.has(i) ? "fixed" : "done"}`;
+    if (i > at) return base;
+    return `${base} now ${missed.has(i) ? "wrong" : ""}`;
   };
 
   // Un mot et l'espace qui le suit restent sur la même ligne.
