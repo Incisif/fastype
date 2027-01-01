@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { GameKind, LESSONS } from "../../../features/parcours/lessons";
 import { store } from "../../../store/store";
+import CatGame from "./CatGame";
 import { GameProps } from "./gameInfo";
 import MemoryGame from "./MemoryGame";
 import RaceGame from "./RaceGame";
@@ -90,5 +91,59 @@ describe("La course", () => {
     expect(screen.getByText("Le lièvre est devant")).toBeInTheDocument();
     type(TEXT.slice(1));
     expect(onEnd.mock.calls[0][0]).toMatchObject({ race: { won: false } });
+  });
+});
+
+describe("À pas de chat", () => {
+  const word = (container: HTMLElement) => container.querySelector(".target")?.textContent ?? "";
+  const typeWords = (container: HTMLElement, count: number) => {
+    for (let i = 0; i < count; i++) type(word(container));
+  };
+
+  beforeEach(() => localStorage.clear());
+
+  test("le chrono attend la première lettre et s'arrête en pause", () => {
+    play(CatGame, "chat", "lune mer");
+    wait(5000);
+    expect(screen.getByText("40 s")).toBeInTheDocument();
+    type("?");
+    wait(5000);
+    expect(screen.getByText("33 s")).toBeInTheDocument();
+    fireEvent.blur(screen.getByRole("textbox"));
+    wait(5000);
+    expect(screen.getByText("33 s")).toBeInTheDocument();
+  });
+
+  test("une faute coûte deux secondes, une seule fois par lettre", () => {
+    const { container } = play(CatGame, "chat", "lune mer");
+    type("???");
+    wait(100);
+    expect(screen.getByText("38 s")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Une tuile craque");
+    typeWords(container, 1);
+    wait(50000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 1, stars: 0, record: 1 } });
+    expect(onEnd.mock.calls[0][0].accuracy).toBeLessThan(100);
+  });
+
+  test("cinq mots sans faute arrêtent le chat, trois fois au plus", () => {
+    const { container } = play(CatGame, "chat", "lune mer");
+    typeWords(container, 5);
+    expect(screen.getByRole("status")).toHaveTextContent("toilette");
+    wait(1500);
+    expect(screen.getByText("40 s")).toBeInTheDocument();
+    for (let i = 0; i < 5; i++) {
+      wait(1000);
+      typeWords(container, 5);
+      wait(1500);
+    }
+    wait(36000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    const { game, accuracy, seconds } = onEnd.mock.calls[0][0];
+    expect(game).toMatchObject({ hit: 30, stars: 3, record: 30 });
+    expect(accuracy).toBe(100);
+    expect(seconds).toBeGreaterThan(45);
+    expect(seconds).toBeLessThan(47);
   });
 });

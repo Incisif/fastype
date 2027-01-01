@@ -40,6 +40,13 @@ export const GameIcon = ({ kind, open }: { kind: GameKind; open: boolean }) => {
           <path d="M11 6h8v9h-8zM27 6h8v9h-8zM19 15h8v9h-8z" fill={b} />
         </>
       )}
+      {kind === "chat" && (
+        <>
+          <path d="M7 5l11 9h12l11-9v22c0 10-8 17-17 17S7 37 7 27z" fill={ink} />
+          <path d="M13 26q5-6 9 1-6 3-9-1zM35 26q-5-6-9 1 6 3 9-1z" fill={b} />
+          <path d="M21 33h6l-3 4z" fill={a} />
+        </>
+      )}
     </svg>
   );
 };

@@ -1,7 +1,7 @@
 // Le parcours : 8 chapitres de 15 leçons.
 // Une ligne : [touche affichée, nom, type, touches nouvelles, texte].
 // Règle : une leçon n'utilise que des touches déjà apprises (vérifié par lessons.test.ts).
-export type GameKind = "ballons" | "etoiles" | "memoire" | "course";
+export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat";
 export type LessonKind = "touches" | "mots" | "phrase" | GameKind;
 type Row = [cap: string, name: string, kind: LessonKind, keys: string, text: string];
 
@@ -171,7 +171,7 @@ export const COURSE: Chapter[] = [
       ["Mots", "La liste de courses", "mots", "", "6 oranges, 250 g de beurre, 2 kg de pommes, 1 pain à 1,20 €"],
       ["Jeu", "La course", "course", "", "En 2024, la ville a planté 350 arbres, soit 12 % de plus que l'année d'avant."],
       ["Phrase", "Le billet de train", "phrase", "", "Départ le 03/06 à 9 h 45, voie 7. Le billet coûte 28 €, soit 30 % de moins."],
-      ["Jeu", "Montgolfières", "ballons", "", "12 45 2026 78 90 360 14 57 1789 23 608 99 415 30"],
+      ["Jeu", "À pas de chat", "chat", "", "12 toit 45 2026 chat 78 90 lune 360 14 nuit 57 1789 rue 23 608 plume 99 415 30 soir 64 1900 pont 86 750 pigeons 17 200"],
     ],
   },
   {
@@ -204,7 +204,7 @@ export const LESSONS: Lesson[] = COURSE.flatMap((chapter, c) =>
 }));
 
 export const isGame = (kind: LessonKind): kind is GameKind =>
-  kind === "ballons" || kind === "etoiles" || kind === "memoire" || kind === "course";
+  !["touches", "mots", "phrase"].includes(kind);
 
 /** Toutes les touches apprises jusqu'à cette leçon, comprise. */
 export const knownKeys = (index: number) =>

@@ -19,12 +19,20 @@ const ResultFacts = ({ result }: { result: LessonResult }) => {
         {result.game ? (
           <div>
             <dt>{result.game.unit}</dt>
-            <dd>{result.game.hit} / {result.game.count}</dd>
+            <dd>
+              {result.game.record === undefined ? `${result.game.hit} / ${result.game.count}` : result.game.hit}
+            </dd>
           </div>
         ) : (
           <div>
             <dt>mots par minute</dt>
             <dd>{result.speed}</dd>
+          </div>
+        )}
+        {result.game?.record !== undefined && (
+          <div>
+            <dt>ton record</dt>
+            <dd>{result.game.record}</dd>
           </div>
         )}
         <div>

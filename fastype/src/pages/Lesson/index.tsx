@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import CatGame from "../../components/parcours/games/CatGame";
 import FlyingGame from "../../components/parcours/games/FlyingGame";
 import MemoryGame from "../../components/parcours/games/MemoryGame";
 import RaceGame from "../../components/parcours/games/RaceGame";
@@ -17,6 +18,7 @@ const GAMES = {
   etoiles: FlyingGame,
   memoire: MemoryGame,
   course: RaceGame,
+  chat: CatGame,
 };
 
 const LessonRunner = ({ lesson }: { lesson: LessonData }) => {
