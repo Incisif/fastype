@@ -10,7 +10,7 @@ import { currentLesson, isOpen, totalStars, useProgress } from "../../features/p
 import { skyOf } from "../../features/parcours/scenery";
 import { useRedirectNotice } from "../../hooks/useRedirectNotice";
 
-const FIRST_NIGHT_CHAPTER = 6;
+const FIRST_NIGHT_CHAPTER = 7;
 
 const labelOf = ({ index, name, cap }: Lesson, open: boolean, stars: number) => {
   const state = !open ? "Verrouillée" : stars ? `${stars} étoile${stars > 1 ? "s" : ""} sur 3` : "À faire";
@@ -45,7 +45,7 @@ const Parcours = () => {
     <Page>
       <h1 className="sr">Le parcours</h1>
       {isNew && (
-        <div className="start">
+        <div className="start" style={skyOf(0)}>
           <div className="wrap">
             <p>
               <strong>Tu sais déjà taper un peu ?</strong> Un court texte suffit pour trouver ton
