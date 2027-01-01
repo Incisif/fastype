@@ -5,10 +5,12 @@ import HiddenInput from "../HiddenInput";
 interface Props {
   onChar: (char: string) => void;
   onPause: (paused: boolean) => void;
+  /** Le jeu fait taper des phrases : les espaces comptent. */
+  spaces?: boolean;
 }
 
 /** Champ de frappe d'un jeu. Un clic sur la zone du jeu (son parent) lui rend le focus. */
-const GameInput = ({ onChar, onPause }: Props) => {
+const GameInput = ({ onChar, onPause, spaces = false }: Props) => {
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ const GameInput = ({ onChar, onPause }: Props) => {
   }, []);
 
   const flush = (input: HTMLInputElement) =>
-    readChars(input).filter((char) => char !== " ").forEach(onChar);
+    readChars(input).filter((char) => spaces || char !== " ").forEach(onChar);
 
   return (
     <HiddenInput
