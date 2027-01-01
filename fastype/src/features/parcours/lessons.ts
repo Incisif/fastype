@@ -1,7 +1,7 @@
 // Le parcours : 8 chapitres de 15 leçons.
 // Une ligne : [touche affichée, nom, type, touches nouvelles, texte].
 // Règle : une leçon n'utilise que des touches déjà apprises (vérifié par lessons.test.ts).
-export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague" | "pont" | "fenetres";
+export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague" | "pont" | "fenetres" | "ricochets";
 export type LessonKind = "touches" | "mots" | "phrase" | GameKind;
 type Row = [cap: string, name: string, kind: LessonKind, keys: string, text: string];
 
@@ -188,7 +188,7 @@ export const COURSE: Chapter[] = [
       ["Jeu", "La course", "course", "", "Ne regarde pas tes mains. Lis un mot d'avance, respire, et laisse tes doigts trouver les touches tout seuls."],
       ["Le phare", "Un texte moyen", "phrase", "", "Le gardien connaissait chaque marche du phare. Il en comptait 212, toujours dans le même ordre, sans jamais se presser. En haut, il allumait la lampe et regardait la mer changer de couleur."],
       ["La recette", "Des chiffres dans le texte", "phrase", "", "Mélange 200 g de farine, 3 cuillères de sucre et un peu de sel. Ajoute le lait, puis laisse reposer 30 minutes. La pâte doit rester souple."],
-      ["Jeu", "Montgolfières", "ballons", "", "maison fenêtre lumière montagne silence bientôt quelque toujours pendant plusieurs chemin histoire dernière musique"],
+      ["Jeu", "Les ricochets", "ricochets", "", "lac nuit lune vent rive ciel loup ombre galet sapin calme brume pierre loutre étoile reflet cabane sentier rivière lumière silence fenêtre village chemin lanterne montagne ricochet toujours bientôt lointain horizon aventure promenade clairière tranquille lendemain scintiller grenouille crépuscule champignon profondeur traversée température voyageuse extraordinaire soudainement"],
       ["La lettre", "Un texte avec dialogue", "phrase", "", "Chère Louise, je t'écris depuis le train. Dehors, les champs défilent si vite que je n'ai pas le temps de les nommer. J'ai retrouvé ta recette, celle du gâteau aux noix. Est-ce qu'il faut vraiment trois pommes ?"],
       ["Le sommet", "Un texte long", "phrase", "", "Ils étaient partis avant l'aube, une lampe sur le front. Le sentier montait entre les sapins, puis les arbres ont disparu. Il ne restait que la pierre, le vent et leurs pas. Au sommet, personne n'a parlé. Le soleil se levait enfin, et toute la vallée changeait de couleur."],
       ["Jeu", "La grande course", "course", "", "Au début, tu cherchais F et J du bout des doigts. Maintenant, les mots arrivent presque tout seuls. Continue : la vitesse vient avec le calme, jamais avec la hâte."],

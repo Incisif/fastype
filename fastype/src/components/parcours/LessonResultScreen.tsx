@@ -38,6 +38,14 @@ const adviceFor = (index: number, result: LessonResult, stars: number) => {
       "Le chat repart avec une seule plume.",
     ][stars];
   }
+  if (result.game && LESSONS[index].kind === "ricochets") {
+    return [
+      "Il faut 6 rebonds pour continuer. Lis le mot d'après pendant que tu tapes.",
+      "C'est gagné. La deuxième étoile demande 11 rebonds.",
+      "Joli lancer\u00a0! Atteins l'autre rive pour la troisième étoile.",
+      "La pierre a traversé tout le lac.",
+    ][stars];
+  }
   if (result.game && LESSONS[index].kind === "fenetres") {
     return [
       "Il faut 13 fenêtres pour continuer. La précision d'abord.",

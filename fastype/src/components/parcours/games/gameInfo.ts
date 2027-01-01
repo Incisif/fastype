@@ -12,6 +12,7 @@ export const GAME_INFO: Record<GameKind, { title: string; rule: string; scene: n
   vague: { title: "Avant la vague", rule: "Tape chaque mot avant la vague. Une faute la fait avancer d'un coup !", scene: 4 },
   pont: { title: "Le pont de bois", rule: "Chaque mot pose une planche devant le hérisson. Une faute en casse une !", scene: 3 },
   fenetres: { title: "Les fenêtres du soir", rule: "Chaque mot allume une fenêtre avant la nuit. Une faute en éteint une !", scene: 5 },
+  ricochets: { title: "Les ricochets", rule: "Finis chaque mot avant que la pierre ne touche l'eau. Tu as trois pierres.", scene: 7 },
 };
 
 export interface GameProps {
