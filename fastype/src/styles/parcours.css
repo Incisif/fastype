@@ -243,6 +243,16 @@
 .fp .evening .phrase .ok { color: var(--good); }
 .fp .evening .phrase .here { background: #f8cfb6; box-shadow: 0 0 0 2px var(--ink); }
 .fp .evening .phrase .wrong { background: var(--bad); color: var(--white); box-shadow: 0 0 0 2px var(--bad); }
+/* Les ricochets : le mot, et le suivant en petit, gardent leur place. */
+.fp .lake { position: relative; isolation: isolate; overflow: hidden; container-type: size; height: clamp(170px, 82vw, min(440px, 100vh - 280px)); border-radius: 6px; cursor: text; }
+.fp .lake svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp .lake .panel { position: absolute; left: 50%; top: 18%; translate: -50% -50%; display: flex; flex-direction: column; justify-content: center; align-items: center; width: min(420px, 88cqw); height: min(112px, 29cqh); border-radius: 12px; background: #f6f1de; box-shadow: 0 4px 0 #14263c55; color: var(--ink); font-weight: 800; white-space: pre; }
+.fp .lake .word { margin: 0; font-size: min(2.6rem, 12.5cqh, 9cqw); line-height: 1.2; }
+.fp .lake .word span { padding: 0 .03em; border-radius: 6px; }
+.fp .lake .word .ok { color: var(--good); }
+.fp .lake .word .here { background: #f8cfb6; box-shadow: 0 0 0 2px var(--ink); }
+.fp .lake .word .wrong { background: var(--bad); color: var(--white); box-shadow: 0 0 0 2px var(--bad); }
+.fp .lake .next { margin: .4em 0 0; font-size: min(1.05rem, 6cqh, 4.2cqw); font-weight: 700; line-height: 1.25; color: #50677a; }
 .fp .result .castle { display: block; width: min(300px, 100%); margin: -8px auto 22px; border-radius: 14px; background: linear-gradient(#c7e2ea 58%, #ecd5a4 58%); }
 /* La piste occupe les 130 px du bas : deux couloirs, le paysage au-dessus. */
 .fp .track { height: clamp(280px, 32vw, 338px); background: #d9e8ea; }
@@ -447,7 +457,7 @@
 .fp .lesson.game.tight { padding-top: 8px; }
 .fp .game.tight .field { height: max(170px, var(--visible) - 132px); }
 .fp .game.tight .roofs { height: max(110px, var(--visible) - 232px); }
-.fp .game.tight .shore, .fp .game.tight .crossing, .fp .game.tight .evening { height: max(150px, var(--visible) - 166px); }
+.fp .game.tight .shore, .fp .game.tight .crossing, .fp .game.tight .evening, .fp .game.tight .lake { height: max(150px, var(--visible) - 166px); }
 .fp .game.tight .surf .note { margin-top: 6px; }
 .fp .game.tight .saved { padding: 5px 9px; min-width: 104px; font-size: .78rem; }
 .fp .game.tight .saved b { font-size: 1.5rem; }

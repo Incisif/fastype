@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { GameKind, LESSONS } from "../../../features/parcours/lessons";
 import { store } from "../../../store/store";
+import BounceGame from "./BounceGame";
 import BridgeGame from "./BridgeGame";
 import CatGame from "./CatGame";
 import { GameProps, phrasesOf } from "./gameInfo";
@@ -16,14 +17,14 @@ const onEnd = jest.fn();
 
 const play = (Game: (props: GameProps) => JSX.Element, kind: GameKind, text: string) => {
   const lesson = { ...LESSONS.find((l) => l.kind === kind)!, text };
-  const { container } = render(
+  const { container, unmount } = render(
     <Provider store={store}>
       <MemoryRouter>
         <Game lesson={lesson} onEnd={onEnd} onBack={() => {}} />
       </MemoryRouter>
     </Provider>
   );
-  return { container, lesson };
+  return { container, lesson, unmount };
 };
 
 const type = (text: string) => {
@@ -307,5 +308,75 @@ describe("Les fenêtres du soir", () => {
     wait(150000);
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 0, stars: 0 } });
+  });
+});
+
+describe("Les ricochets", () => {
+  const word = (container: HTMLElement) => container.querySelector(".lake .word")?.textContent ?? "";
+  const TEXT = LESSONS.find((l) => l.kind === "ricochets")!.text;
+  const bounce = (container: HTMLElement, count: number) => {
+    for (let i = 0; i < count; i++) {
+      type(word(container));
+      wait(300);
+    }
+  };
+
+  test("seize mots à temps atteignent l'autre rive du premier coup", () => {
+    const { container } = play(BounceGame, "ricochets", TEXT);
+    wait(60000);
+    expect(screen.getByText("0 / 16")).toBeInTheDocument();
+    bounce(container, 16);
+    expect(word(container)).toContain("L'autre rive");
+    wait(4000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 16, count: 16, stars: 3 } });
+  });
+
+  test("taper plusieurs mots d'avance ne bloque pas la pierre", () => {
+    const { container } = play(BounceGame, "ricochets", TEXT);
+    for (let i = 0; i < 16; i++) type(word(container));
+    wait(8000);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 16, stars: 3 } });
+  });
+
+  test("avant le lancer, une mauvaise touche ne compte pas", () => {
+    const { container } = play(BounceGame, "ricochets", TEXT);
+    type("###");
+    expect(container.querySelector(".lake .wrong")).toBeNull();
+    bounce(container, 16);
+    wait(4000);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100 });
+  });
+
+  test("une faute fait retomber la pierre plus tôt", () => {
+    const sinking = (mistake: string) => {
+      const { container, unmount } = play(BounceGame, "ricochets", "montagne");
+      type("m" + mistake);
+      let time = 0;
+      while (!word(container).includes("rebond") && time < 20000) {
+        wait(50);
+        time += 50;
+      }
+      unmount();
+      return time;
+    };
+    expect(sinking("#")).toBeLessThan(sinking("") - 500);
+  });
+
+  test("le meilleur des trois lancers compte, et la pause arrête la pierre", () => {
+    const { container } = play(BounceGame, "ricochets", TEXT);
+    bounce(container, 7);
+    fireEvent.blur(screen.getByRole("textbox"));
+    wait(60000);
+    expect(screen.getByText("7 / 16")).toBeInTheDocument();
+    fireEvent.focus(screen.getByRole("textbox"));
+    wait(20000);
+    expect(screen.getByRole("status")).toHaveTextContent("Pierre 2 sur 3");
+    bounce(container, 2);
+    wait(20000);
+    type(word(container)[0]);
+    wait(20000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 7, count: 16, stars: 1 } });
   });
 });

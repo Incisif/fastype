@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import BounceGame from "../../components/parcours/games/BounceGame";
 import BridgeGame from "../../components/parcours/games/BridgeGame";
 import CatGame from "../../components/parcours/games/CatGame";
 import FlyingGame from "../../components/parcours/games/FlyingGame";
@@ -25,6 +26,7 @@ const GAMES = {
   vague: WaveGame,
   pont: BridgeGame,
   fenetres: WindowsGame,
+  ricochets: BounceGame,
 };
 
 const LessonRunner = ({ lesson }: { lesson: LessonData }) => {
