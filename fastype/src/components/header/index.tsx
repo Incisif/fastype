@@ -25,7 +25,7 @@ const AccountButton = styled.button`
   min-height: 44px;
   padding: 0 16px;
   border-radius: 10px;
-  background-color: var(--ink);
+  background-color: var(--action);
   color: var(--white);
   font-weight: 750;
   white-space: nowrap;

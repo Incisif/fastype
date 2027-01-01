@@ -10,13 +10,13 @@ const Balloon = ({ side, middle, className }: { side: string; middle: string; cl
   <svg className={className} viewBox="0 0 78 96" aria-hidden="true">
     <path d="M39 2C16 2 3 18 3 36c0 17 14 28 24 38h24c10-10 24-21 24-38C75 18 62 2 39 2z" fill={side} />
     <path d="M39 2C28 2 23 18 23 36c0 17 5 28 10 38h12c5-10 10-21 10-38C55 18 50 2 39 2z" fill={middle} />
-    <path d="M29 76l3 8M49 76l-3 8" stroke="#14264a" strokeWidth="2" />
+    <path d="M29 76l3 8M49 76l-3 8" stroke="#20374a" strokeWidth="2" />
     <rect x="29" y="83" width="20" height="12" rx="3" fill="#7a4a2b" />
   </svg>
 );
 
 export const GameIcon = ({ kind, open }: { kind: GameKind; open: boolean }) => {
-  const [a, b, ink] = open ? ["#ff713d", "#ffc53d", "#14264a"] : ["#8fa3b6", "#b9c8d5", "#4a5a70"];
+  const [a, b, ink] = open ? ["#eca075", "#f4cb83", "#20374a"] : ["#8fa3b6", "#b9c8d5", "#4a5a70"];
   if (kind === "ballons") return <Balloon side={a} middle={b} className="balloon" />;
   return (
     <svg className="balloon" viewBox="0 0 48 48" aria-hidden="true">
