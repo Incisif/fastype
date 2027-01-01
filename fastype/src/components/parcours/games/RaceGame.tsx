@@ -3,9 +3,12 @@ import { useLessonTyping } from "../../../hooks/useLessonTyping";
 import HiddenInput from "../HiddenInput";
 import Phrase from "../Phrase";
 import { Bike, Hare } from "../Racers";
-import { GameProps } from "./gameInfo";
+import Scene from "../Scene";
+import { Horizon } from "./art";
+import { GAME_INFO, GameProps } from "./gameInfo";
 import GameScreen from "./GameScreen";
 
+/** Largeur d'un coureur, plus la ligne d'arrivée. */
 const RACER_WIDTH = 104;
 
 const RaceGame = ({ lesson, onEnd, onBack }: GameProps) => {
@@ -49,13 +52,16 @@ const RaceGame = ({ lesson, onEnd, onBack }: GameProps) => {
   return (
     <GameScreen lesson={lesson} live={live} paused={!focused && !over} onBack={onBack}>
       <div className="track" ref={track} onClick={focus}>
+        {/* Le paysage sert sur téléphone, l'horizon sur grand écran. Un seul est affiché et chargé. */}
+        <Scene chapter={GAME_INFO.course.scene} lazy />
+        <Horizon />
+        <i className="flag" />
         <div className="racer hare" style={{ transform: `translateX(${hare * length}px)` }}>
           <Hare />
         </div>
         <div className="racer me" style={{ transform: `translateX(${me * length}px)`, ...turn }}>
           <Bike />
         </div>
-        <i className="flag" />
       </div>
       <Phrase text={text} state={state} onClick={focus} />
       <HiddenInput {...inputProps} aria-label={`Zone de frappe. Texte à recopier : ${text}`} />

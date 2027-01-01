@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { gameStars } from "../../../features/parcours/progress";
+import { skyOf } from "../../../features/parcours/scenery";
 import { shuffle } from "../../../features/parcours/stats";
-import { createTally, GameProps } from "./gameInfo";
+import Scene from "../Scene";
+import { createTally, GAME_INFO, GameProps } from "./gameInfo";
 import GameInput from "./GameInput";
 import GameScreen from "./GameScreen";
 
+const { scene } = GAME_INFO.memoire;
 const NEXT_WORD_DELAY = 420;
 const readingTime = (word: string) => 650 + word.length * 190;
 
@@ -102,9 +105,10 @@ const MemoryGame = ({ lesson, onEnd, onBack }: GameProps) => {
 
   return (
     <GameScreen lesson={lesson} live={`${index + 1} / ${words.length}`} paused={paused} onBack={onBack}>
-      <div className={`memo ${hidden ? "hidden" : ""}`}>
+      <div className={`memo ${hidden ? "hidden" : ""}`} style={skyOf(scene)}>
+        <Scene chapter={scene} />
         <p className="step" role="status">{message}</p>
-        <div className="word">
+        <div className="word" style={{ "--letters": word.length } as CSSProperties}>
           {[...word].map((char, i) => (
             <span key={i} className={letterClass(i)}>
               {!hidden || i < at || (revealed && i === at) ? char : "•"}

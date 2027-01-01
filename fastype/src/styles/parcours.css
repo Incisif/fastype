@@ -147,47 +147,61 @@
 .fp .kb > div > .on > span { background: #ff713d; color: #181917; box-shadow: inset 0 2px 0 #ff925e; text-decoration: underline; text-underline-offset: 3px; }
 .fp .kb [data-k=f] span::after, .fp .kb [data-k=j] span::after { content: ""; position: absolute; bottom: 8%; width: 10px; height: 2px; background: #85857e; left: calc(50% - 5px); }
 
-/* Jeux */
-.fp .rule { margin: 12px 0 14px; }
-.fp .field { position: relative; height: min(500px, 60vh); overflow: hidden; border-radius: 16px; background: linear-gradient(#7cc3ec, #dff2fc); cursor: text; }
-.fp .field.etoiles { background: linear-gradient(#1a2a5e, #5a5fa6 70%, #e79a8f); }
-.fp .field.oops { animation: shake .18s; }
-@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* Jeux : chacun a son paysage, dans l'aire de jeu. */
+.fp .lesson.game { background: #f2f6f5; padding: clamp(14px, 3vh, 32px) 0 48px; }
+.fp .lesson.game .wrap { width: min(1060px, 100% - 40px); }
+.fp .game .lhead h1 { font-size: clamp(1.45rem, 3vw, 2.3rem); font-weight: 950; line-height: 1.1; letter-spacing: -.02em; }
+.fp .game .lhead small { display: block; margin-bottom: 4px; font-size: .95rem; font-weight: 750; letter-spacing: 0; color: var(--ink-soft); }
+.fp .game .lhead .live { font-size: clamp(1rem, 1.8vw, 1.35rem); font-weight: 850; }
+.fp .game .back { background: #dce9e7; }
+.fp .rule { margin: 12px 0 16px; font-weight: 650; }
+.fp .field, .fp .memo, .fp .track { position: relative; isolation: isolate; overflow: hidden; border-radius: 6px; cursor: text; }
+.fp .game .scene { z-index: -1; }
+.fp .field { height: min(500px, 60vh); }
 .fp .flying { position: absolute; top: 0; width: 116px; text-align: center; }
-.fp .flying svg { width: 74px; display: block; margin: 0 auto -8px; }
-.fp .flying span { position: relative; display: inline-block; background: #fff; border-radius: 8px; padding: 3px 10px; font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
-.fp .etoiles .flying svg { margin-bottom: -53px; width: 78px; }
-.fp .etoiles .flying span { background: none; font-size: 1.45rem; font-weight: 950; line-height: 1.2; padding: 0; }
+.fp .flying svg { width: 86px; display: block; margin: 0 auto; }
+.fp .flying span { position: relative; display: inline-block; background: var(--white); border-radius: 4px; padding: 2px 9px; font-weight: 850; font-size: 1.3rem; line-height: 1.35; white-space: nowrap; box-shadow: 0 3px 0 #25404d44; }
+.fp .etoiles .flying svg { width: 88px; }
+.fp .etoiles .flying span { position: absolute; top: 61%; left: 50%; transform: translate(-50%, -50%); background: none; box-shadow: none; padding: 0; font-size: 1.9rem; font-weight: 900; line-height: 1; }
 /* Le mot en cours ressort en douceur : contour orange, un peu plus grand. */
 .fp .flying svg, .fp .flying span { transition: transform .25s ease-out, opacity .25s ease-out, box-shadow .25s ease-out; }
 .fp .aiming .flying:not(.aim) { opacity: .75; }
 .fp .flying { transition: opacity .25s ease-out; }
 .fp .flying.aim { z-index: 1; }
-.fp .flying.aim svg { transform: scale(1.08); transform-origin: bottom; }
-.fp .flying.aim span { transform: scale(1.12); box-shadow: 0 0 0 4px var(--orange); }
+.fp .ballons .flying.aim svg { transform: scale(1.08); transform-origin: bottom; }
+.fp .ballons .flying.aim span { transform: scale(1.1); box-shadow: 0 0 0 3px var(--orange-deep); }
 .fp .flying.aim b { color: var(--orange-deep); }
-.fp .etoiles .flying.aim span { background: none; box-shadow: none; }
-.fp .flying u { color: var(--good); }
+.fp .flying u { color: var(--good); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+/* Une erreur marque le mot visé, ou tous les mots si aucun ne l'est. */
+.fp .oops:not(.aiming) .flying:not(.caught) span, .fp .oops .flying.aim span, .fp .oops .flying.aim b { color: var(--bad); text-decoration: underline double; text-underline-offset: 3px; }
 .fp .flying.caught svg { animation: burst .26s forwards; }
 .fp .flying.caught span { opacity: 0; }
 @keyframes burst { to { transform: scale(1.5); opacity: 0; } }
-.fp .memo { border-radius: 16px; background: var(--mist); padding: 44px 16px 40px; text-align: center; cursor: text; }
-.fp .memo .step { font-weight: 800; font-size: 1.15rem; }
-.fp .memo .word { font-size: clamp(2.4rem, 8vw, 4.6rem); font-weight: 900; line-height: 1.5; min-height: 1.5em; }
-.fp .memo .word span { display: inline-block; min-width: .5em; border-bottom: 5px solid transparent; line-height: 1.15; }
-.fp .memo .word .ok { color: var(--good); }
-.fp .memo .word .here { border-color: var(--orange); }
-.fp .memo .word .wrong { color: var(--bad); border-color: var(--bad); }
-.fp .timer { height: 8px; width: min(320px, 70%); margin: 14px auto 0; border-radius: 4px; background: #c9e0ee; overflow: hidden; }
-.fp .timer i { display: block; height: 100%; background: var(--orange); transform-origin: left; }
-.fp .memo.hidden .timer i { visibility: hidden; }
+.fp .memo { container-type: inline-size; display: flex; flex-direction: column; align-items: center; min-height: min(480px, 56vh); padding: 46px 0 96px; text-align: center; }
+.fp .memo .step { font-weight: 800; font-size: 1.25rem; }
+/* Une touche par lettre. La taille suit la longueur du mot : il tient toujours sur une ligne. */
+.fp .memo .word { display: flex; justify-content: center; gap: .1em; margin: 24px 0 8px; font-size: min(4.5rem, 11cqw, 82cqw / var(--letters)); font-weight: 900; line-height: 1.22; }
+.fp .memo .word span { display: grid; place-items: center; min-width: 1.02em; height: 1.34em; border-radius: 5px; background: var(--white); box-shadow: 0 4px 0 #b5c9ca; }
+.fp .memo.hidden .word span { background: #e7f2ef; color: #496269; }
+.fp .memo .word span.ok { background: var(--white); color: var(--good); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .1em; }
+.fp .memo .word span.here { background: #ffca95; color: var(--ink); box-shadow: 0 4px 0 #a23f16; }
+.fp .memo .word span.wrong { background: var(--bad); color: var(--white); box-shadow: 0 4px 0 #6f1022; text-decoration: underline double; text-decoration-thickness: .05em; }
+.fp .timer { flex: none; height: 6px; width: min(320px, 66%); margin: 20px auto 0; border-radius: 3px; background: var(--white); overflow: hidden; }
+.fp .timer i { display: block; height: 100%; background: #24575d; transform-origin: left; }
+.fp .memo.hidden .timer { visibility: hidden; }
 @keyframes drain { to { transform: scaleX(0); } }
-.fp .track { position: relative; height: 186px; border-radius: 16px; overflow: hidden; margin-bottom: 20px; background: linear-gradient(#a9daf4 0 34%, #8fc07c 34% 40%, #6b7488 40% 100%); }
-.fp .track::before { content: ""; position: absolute; left: 0; right: 0; top: 69%; border-top: 4px dashed #fff; opacity: .8; }
-.fp .track .flag { position: absolute; right: 8px; top: 40%; bottom: 0; width: 16px; background: repeating-conic-gradient(#fff 0 25%, #14264a 0 50%) 0 0 / 16px 16px; }
-.fp .racer { position: absolute; left: 0; width: 94px; transition: transform .16s linear; }
-.fp .racer.hare { top: 52px; transition: none; }
-.fp .racer.me { top: 110px; z-index: 1; }
+/* La piste occupe les 130 px du bas : deux couloirs, le paysage au-dessus. */
+.fp .track { height: clamp(280px, 32vw, 338px); background: #d9e8ea; }
+.fp .track::before { content: ""; position: absolute; inset: auto 0 0; height: 130px; background: #ce9d71; border-top: 5px solid #9da877; z-index: -1; }
+.fp .track::after { content: ""; position: absolute; inset: auto 0 62px; border-top: 3px dashed #fff3da; opacity: .85; z-index: -1; }
+.fp .track .scene { display: none; }
+.fp .horizon { position: absolute; left: 0; bottom: 129px; width: 100%; height: auto; display: block; z-index: -1; }
+.fp .track .flag { position: absolute; right: 4px; bottom: 0; width: 16px; height: 125px; background: repeating-conic-gradient(#fff 0 25%, #14264a 0 50%) 0 0 / 16px 16px; }
+.fp .racer { position: absolute; left: 0; width: 82px; transition: transform .16s linear; }
+.fp .racer svg { display: block; width: 100%; }
+.fp .racer.hare { bottom: 67px; transition: none; }
+.fp .racer.me { bottom: 2px; }
+.fp .game .phrase { margin-top: 18px; padding: 14px 22px; border-radius: 6px; background: var(--white); }
 .fp .wheel { transform: rotate(var(--turn, 0deg)); transform-origin: 26px 68px; transition: transform .16s linear; }
 .fp .wheel.w2 { transform-origin: 94px 68px; }
 
@@ -282,11 +296,25 @@
 /* Sur téléphone, la feuille cacherait le paysage : il passe au-dessus d'elle. */
 @media (max-width: 700px) {
   .fp .lesson { padding-top: 0; }
-  .fp .lesson .scene { position: static; -webkit-mask-image: none; mask-image: none; }
-  /* Un jeu a besoin de toute la hauteur : le bas de l'aire doit rester visible. */
-  .fp .lesson.game { padding-top: 14px; }
-  .fp .lesson.game .scene { display: none; }
+  .fp .lesson:not(.game) .scene { position: static; -webkit-mask-image: none; mask-image: none; }
+  .fp .lesson.game { padding: 14px 0 32px; }
+  .fp .lesson.game .wrap { width: calc(100% - 28px); }
+  .fp .game .lhead { gap: 10px; }
+  .fp .game .lhead small { font-size: .85rem; }
+  .fp .game .lhead .live { max-width: 34%; text-align: right; line-height: 1.2; }
+  .fp .rule { margin: 8px 0 12px; font-size: 1rem; }
+  .fp .track { height: clamp(246px, 126px + 42vw, 420px); }
+  .fp .track .scene { display: block; bottom: 128px; }
+  .fp .horizon { display: none; }
+  .fp .game .phrase { margin-top: 12px; padding: 10px 12px; font-size: 1.45rem; }
 }
+/* Clavier du téléphone ouvert : tout le jeu tient au-dessus. 132px : en-tête du site et du jeu. */
+.fp .game.tight .rule { display: none; }
+.fp .game.tight .lhead { margin-bottom: 10px; }
+.fp .lesson.game.tight { padding-top: 8px; }
+.fp .game.tight .field { height: max(170px, var(--visible) - 132px); }
+.fp .game.tight .memo { min-height: max(170px, var(--visible) - 132px); padding: 20px 0; }
+.fp .game.tight .track { height: clamp(130px, var(--visible) - 290px, 290px); }
 @media (max-width: 640px) {
   .fp .wrap, .fp .lesson .wrap, .fp .result .wrap { width: calc(100% - 28px); }
   .fp.top .wrap { gap: 13px; height: 60px; }
@@ -334,6 +362,8 @@
   .fp.top .wrap { width: calc(100% - 20px); gap: 8px; }
   .fp.top nav { gap: 8px; }
   .fp.top nav a { font-size: .8125rem; padding: 6px 0; }
+  /* Trois colonnes étroites : les mots longs toucheraient le bord. */
+  .fp .ballons .flying span { font-size: 1rem; padding: 2px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fp *, .fp *::before, .fp *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

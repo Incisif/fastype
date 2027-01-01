@@ -6,19 +6,12 @@ export const BackArrow = () => (
   </svg>
 );
 
-export const Balloon = ({ side, middle, className }: { side: string; middle: string; className?: string }) => (
+const Balloon = ({ side, middle, className }: { side: string; middle: string; className?: string }) => (
   <svg className={className} viewBox="0 0 78 96" aria-hidden="true">
     <path d="M39 2C16 2 3 18 3 36c0 17 14 28 24 38h24c10-10 24-21 24-38C75 18 62 2 39 2z" fill={side} />
     <path d="M39 2C28 2 23 18 23 36c0 17 5 28 10 38h12c5-10 10-21 10-38C55 18 50 2 39 2z" fill={middle} />
     <path d="M29 76l3 8M49 76l-3 8" stroke="#14264a" strokeWidth="2" />
     <rect x="29" y="83" width="20" height="12" rx="3" fill="#7a4a2b" />
-  </svg>
-);
-
-export const FallingStar = () => (
-  <svg viewBox="0 0 78 110" aria-hidden="true">
-    <path d="M39 66L30 0h18z" fill="#fff" opacity=".55" />
-    <path d="M39 40l10 21 23 3-17 16 5 23-21-11-21 11 5-23L6 64l23-3z" fill="#ffc53d" stroke="#8a5a00" strokeWidth="2.5" strokeLinejoin="round" />
   </svg>
 );
 

@@ -20,12 +20,16 @@ export const Bike = () => (
 
 export const Hare = () => (
   <svg viewBox="0 0 120 92" aria-hidden="true">
-    <path d="M20 62c0-20 22-30 44-26l20 8c10 4 10 18 0 22l-46 6c-12 0-18-4-18-10z" fill="#b98a62"/>
-    <path d="M80 30C70 18 58 8 50 8c0 10 12 22 24 30zM88 28C82 14 74 2 66 0c-3 10 6 24 14 32z" fill="#a4744d"/>
-    <circle cx="90" cy="40" r="15" fill="#c79a72"/>
-    <circle cx="95" cy="37" r="2.6" fill="#14264a"/>
-    <circle cx="105" cy="42" r="2.4" fill="#5b3a2a"/>
-    <circle cx="18" cy="56" r="8" fill="#fff"/>
-    <path d="M34 68L14 86M46 70l-6 18M76 66l20 16M70 68l30 6" stroke="#a4744d" strokeWidth="7" strokeLinecap="round"/>
-    </svg>
+    <ellipse cx="57" cy="87" rx="49" ry="3" fill="#293d41" opacity=".18" />
+    <path d="M42 61L20 75 4 72M68 63l12 15 19 5" fill="none" stroke="#78472c" strokeWidth="7" strokeLinecap="round" />
+    <path d="M86 46Q56 24 42 13q18-4 47 19Q76 18 70 4q16 4 27 33" fill="#965a3b" />
+    <path d="M80 36 53 17q16 3 27 19" fill="#efb68a" />
+    <path d="M16 50Q32 29 55 42L73 46Q82 22 99 32l14 14-4 6-18 2Q72 74 40 71L23 62z" fill="#bd7743" />
+    <path d="M46 65q31 0 41-17l24 1-3 4-17 2Q72 77 46 69z" fill="#ffdfae" />
+    <circle cx="18" cy="53" r="9" fill="#fff5da" />
+    <circle cx="96" cy="39" r="3" fill="#152e38" />
+    <path d="M108 45h7l-4 5z" fill="#273737" />
+    <path d="M37 54l16 16-23 13M74 61l16 10 21-4" stroke="#c48250" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m76 40 9 19-6 3-10-19zM71 48q-7-8-28-10l11-3-7-5q17 2 25 12z" fill="#a9382e" />
+  </svg>
 );

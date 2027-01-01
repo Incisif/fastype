@@ -1,12 +1,19 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { GameKind } from "../../../features/parcours/lessons";
 import { gameStars } from "../../../features/parcours/progress";
-import { Balloon, FallingStar } from "../icons";
-import { balloonSpeed, createTally, GameProps, prefersStill, repeatShuffled, startingSpeed } from "./gameInfo";
+import { skyOf } from "../../../features/parcours/scenery";
+import Scene from "../Scene";
+import { Balloon, Comet } from "./art";
+import {
+  balloonSpeed, createTally, GAME_INFO, GameProps, prefersStill, repeatShuffled, startingSpeed,
+} from "./gameInfo";
 import GameInput from "./GameInput";
 import GameScreen from "./GameScreen";
 
 const TARGET_WIDTH = 116;
 const LANE_WIDTH = 130;
+/** Durée, en ms, pendant laquelle une erreur reste signalée. */
+const MISS_TIME = 300;
 
 interface Target {
   id: number;
@@ -36,11 +43,6 @@ interface Rules {
   draw: (id: number) => ReactNode;
 }
 
-const BALLOONS = [
-  ["#ff713d", "#ffc53d"], ["#d6483e", "#ffffff"], ["#2f6fb3", "#bfe3f8"],
-  ["#0f6e5c", "#ffc53d"], ["#7a4fb0", "#f5b8d0"],
-];
-
 const rulesFor = ({ kind, text, goal }: GameProps["lesson"]): Rules => {
   if (kind === "etoiles") {
     const speed = startingSpeed(goal);
@@ -52,7 +54,7 @@ const rulesFor = ({ kind, text, goal }: GameProps["lesson"]): Rules => {
       maxPace: 1.4,
       duration: () => Math.max(2.4, 1.4 + (4 * 12) / speed),
       height: (progress, field) => -70 + progress * (field - 40),
-      draw: () => <FallingStar />,
+      draw: () => <Comet />,
     };
   }
   const speed = balloonSpeed(goal);
@@ -65,11 +67,9 @@ const rulesFor = ({ kind, text, goal }: GameProps["lesson"]): Rules => {
     maxPace: 1.2,
     // Le temps de taper tous les mots visibles à ta vitesse.
     duration: (word) => Math.min(20, Math.max(3.5, 1.5 + (atOnce * (word.length + 0.5) * 12) / speed)),
-    height: (progress, field) => field - 90 - progress * (field + 60),
-    draw: (id) => {
-      const [side, middle] = BALLOONS[id % BALLOONS.length];
-      return <Balloon side={side} middle={middle} />;
-    },
+    // Au départ, le haut du mot affleure déjà sous la nacelle.
+    height: (progress, field) => field - 116 - progress * (field + 34),
+    draw: (id) => <Balloon id={id} />,
   };
 };
 
@@ -83,7 +83,8 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
   const [targets, setTargets] = useState<Target[]>([]);
   const [hits, setHits] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [shaking, setShaking] = useState(false);
+  const [missed, setMissed] = useState(false);
+  const { scene } = GAME_INFO[lesson.kind as GameKind];
   const field = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const press = useRef<(char: string) => void>(() => {});
@@ -170,7 +171,7 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
       if (!aimed || aimed.word[aimed.typed] !== char) {
         const target = aimed ?? nearest[0];
         tally.miss(target?.word[target.typed]);
-        setShaking(true);
+        setMissed(true);
         return;
       }
       tally.hit(char);
@@ -211,6 +212,12 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
     };
   }, [rules]);
 
+  useEffect(() => {
+    if (!missed) return;
+    const id = setTimeout(() => setMissed(false), MISS_TIME);
+    return () => clearTimeout(id);
+  }, [missed]);
+
   const place = (target: Target) => (element: HTMLDivElement | null) => {
     target.element = element;
     if (element && field.current) {
@@ -222,9 +229,10 @@ const FlyingGame = ({ lesson, onEnd, onBack }: GameProps) => {
     <GameScreen lesson={lesson} live={`${hits} / ${rules.words.length}`} paused={paused} onBack={onBack}>
       <div
         ref={field}
-        className={`field ${lesson.kind} ${targets.some((t) => t.typed && !t.caught) ? "aiming" : ""} ${shaking ? "oops" : ""}`}
-        onAnimationEnd={(event) => event.target === event.currentTarget && setShaking(false)}
+        className={`field ${lesson.kind} ${targets.some((t) => t.typed && !t.caught) ? "aiming" : ""} ${missed ? "oops" : ""}`}
+        style={skyOf(scene)}
       >
+        <Scene chapter={scene} />
         {targets.map((target) => (
           <div
             key={target.id}

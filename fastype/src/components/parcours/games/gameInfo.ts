@@ -2,11 +2,12 @@ import { GameKind, Lesson } from "../../../features/parcours/lessons";
 import { getProgress, KeyCounts, LessonResult } from "../../../features/parcours/progress";
 import { shuffle } from "../../../features/parcours/stats";
 
-export const GAME_INFO: Record<GameKind, { title: string; rule: string }> = {
-  ballons: { title: "Montgolfières", rule: "Tape le mot d'un ballon avant qu'il ne s'envole." },
-  etoiles: { title: "Étoiles filantes", rule: "Tape chaque touche avant que son étoile ne touche le sol." },
-  memoire: { title: "Mémoire", rule: "Regarde le mot, il disparaît, puis tape-le." },
-  course: { title: "La course", rule: "Tape le texte pour pédaler. Arrive avant le lièvre !" },
+/** Le décor est propre à chaque jeu, quel que soit le chapitre. */
+export const GAME_INFO: Record<GameKind, { title: string; rule: string; scene: number }> = {
+  ballons: { title: "Montgolfières", rule: "Tape le mot d'un ballon avant qu'il ne s'envole.", scene: 1 },
+  etoiles: { title: "Étoiles filantes", rule: "Tape chaque touche avant que son étoile ne touche le sol.", scene: 7 },
+  memoire: { title: "Mémoire", rule: "Regarde le mot, il disparaît, puis tape-le.", scene: 0 },
+  course: { title: "La course", rule: "Tape le texte pour pédaler. Arrive avant le lièvre !", scene: 2 },
 };
 
 export interface GameProps {
