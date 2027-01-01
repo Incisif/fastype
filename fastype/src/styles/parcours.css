@@ -98,10 +98,10 @@
 .fp .phrase .w { display: inline-block; white-space: pre; }
 .fp .phrase .c { display: inline-block; white-space: pre; border-radius: 6px; padding: 0 .02em; border-bottom: 3px solid transparent; line-height: 1.25; }
 .fp .phrase .done { color: var(--good); border-color: currentColor; border-radius: 0; }
-.fp .phrase .fixed { color: var(--bad); border-bottom: 5px double currentColor; border-radius: 0; }
+.fp .phrase .fixed { color: var(--bad); border-bottom: 5px double currentColor; margin-bottom: -2px; border-radius: 0; }
 .fp .phrase .now { background: var(--coral-pale); box-shadow: 0 0 0 2px var(--ink); }
 .fp .phrase .now.wrong { background: var(--bad); color: #fff; box-shadow: 0 0 0 2px var(--bad); }
-.fp .phrase .now.space { min-width: .55em; }
+.fp .phrase .space { width: .4em; }
 .fp .hands { display: flex; justify-content: center; align-items: center; gap: 26px; height: 104px; margin: 14px 0 8px; }
 .fp .hands svg { width: 82px; transform: rotate(-8deg); flex: none; }
 .fp .hands svg:last-child { transform: rotate(8deg); }
