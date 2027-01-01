@@ -4,6 +4,7 @@ import CatGame from "../../components/parcours/games/CatGame";
 import FlyingGame from "../../components/parcours/games/FlyingGame";
 import MemoryGame from "../../components/parcours/games/MemoryGame";
 import RaceGame from "../../components/parcours/games/RaceGame";
+import WaveGame from "../../components/parcours/games/WaveGame";
 import LessonResultScreen from "../../components/parcours/LessonResultScreen";
 import Page from "../../components/parcours/Page";
 import TextLesson from "../../components/parcours/TextLesson";
@@ -19,6 +20,7 @@ const GAMES = {
   memoire: MemoryGame,
   course: RaceGame,
   chat: CatGame,
+  vague: WaveGame,
 };
 
 const LessonRunner = ({ lesson }: { lesson: LessonData }) => {
