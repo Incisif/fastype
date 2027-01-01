@@ -1,6 +1,7 @@
 import { isGame, LESSONS } from "../../features/parcours/lessons";
 import { LessonResult, starsFor, TARGETED } from "../../features/parcours/progress";
 import { GAME_INFO } from "./games/gameInfo";
+import { drawCastle, drawCrab } from "./games/waveArt";
 import ResultFacts from "./ResultFacts";
 import SheetScreen from "./SheetScreen";
 import { Stars } from "./Stars";
@@ -39,7 +40,9 @@ const adviceFor = (index: number, result: LessonResult, stars: number) => {
   }
   if (result.game) {
     return [
-      "Il faut la moitié pour continuer. Vise d'abord la première lettre.",
+      result.game.castle === undefined
+        ? "Il faut la moitié pour continuer. Vise d'abord la première lettre."
+        : "Il faut sauver la moitié des mots. Évite les fautes\u00a0: chacune rapproche la vague.",
       "C'est gagné. La deuxième étoile demande 80 % de réussite.",
       "Très bien ! La troisième étoile demande 95 % de réussite.",
       "Presque rien ne t'a échappé.",
@@ -57,6 +60,18 @@ const titleFor = (index: number, result: LessonResult, stars: number) => {
   return index === LESSONS.length - 1 ? "Parcours terminé !" : `Leçon ${index + 1} terminée`;
 };
 
+/** Le château tel qu'il est à la fin de « Avant la vague ». */
+const Castle = ({ size, happy }: { size: number; happy: boolean }) => (
+  <svg
+    className="castle"
+    viewBox="-16 0 340 190"
+    aria-hidden="true"
+    dangerouslySetInnerHTML={{
+      __html: `<g transform="translate(190 176)">${drawCastle(size)}</g><g transform="translate(50 178) scale(1.1)">${drawCrab({ joy: happy ? 1 : 0, t: 0.17, look: 0.6 })}</g>`,
+    }}
+  />
+);
+
 const LessonResultScreen = ({ index, result, onRestart, onNext, onLeave }: Props) => {
   const main = useLateFocus();
   const targeted = index === TARGETED;
@@ -73,6 +88,7 @@ const LessonResultScreen = ({ index, result, onRestart, onNext, onLeave }: Props
       )}
       <h1>{titleFor(index, result, stars)}</h1>
       <p className="tip" role="status">{advice}</p>
+      {result.game?.castle !== undefined && <Castle size={result.game.castle} happy={stars > 0} />}
       <ResultFacts result={result} />
       <div className="cta">
         {next && onNext && (

@@ -208,6 +208,21 @@
 .fp .rooftops .ahead { display: flex; justify-content: center; gap: 1em; height: 1.6em; font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }
 .fp .rooftops .note { height: 1.5em; text-align: center; font-weight: 750; color: var(--good); }
 .fp .rooftops .note.bad { color: var(--bad); }
+/* Avant la vague : le mot est écrit dans le sable, une case fixe par lettre. */
+.fp .shore { position: relative; isolation: isolate; overflow: hidden; container-type: size; height: clamp(170px, 82vw, min(440px, 100vh - 280px)); border-radius: 6px; cursor: text; }
+.fp .shore .scene { left: 0; bottom: auto; top: calc(30% - 31.5cqw); width: 125%; max-width: none; }
+.fp .shore svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp .shore .word { position: absolute; inset: 61.5% 0 auto; translate: 0 -50%; display: flex; justify-content: center; color: #6b4a28; font-weight: 900; line-height: 1.3; text-shadow: 0 2px 0 #fff3d2; transition: opacity .15s; }
+.fp .shore .word.gone { opacity: 0; }
+.fp .shore .word span { width: .74em; border-radius: 8px; text-align: center; font-size: min(3.3rem, 15cqh, 115cqw / var(--letters)); }
+.fp .shore .word .large { width: 1.02em; }
+.fp .shore .word .ok { color: var(--good); }
+.fp .shore .word .here { background: #fffaf0; color: var(--ink); text-shadow: none; box-shadow: 0 0 0 2px var(--ink); }
+.fp .shore .word .wrong { background: var(--bad); color: var(--white); box-shadow: 0 0 0 2px var(--bad); }
+.fp .shore .word b { font-size: min(2.4rem, 14cqh); }
+.fp .surf .note { height: 1.5em; margin-top: 12px; text-align: center; font-weight: 750; color: var(--good); }
+.fp .surf .note.bad { color: var(--bad); }
+.fp .result .castle { display: block; width: min(300px, 100%); margin: -8px auto 22px; border-radius: 14px; background: linear-gradient(#c7e2ea 58%, #ecd5a4 58%); }
 /* La piste occupe les 130 px du bas : deux couloirs, le paysage au-dessus. */
 .fp .track { height: clamp(280px, 32vw, 338px); background: #d9e8ea; }
 .fp .track::before { content: ""; position: absolute; inset: auto 0 0; height: 130px; background: #ce9d71; border-top: 5px solid #9da877; z-index: -1; }
@@ -411,6 +426,8 @@
 .fp .lesson.game.tight { padding-top: 8px; }
 .fp .game.tight .field { height: max(170px, var(--visible) - 132px); }
 .fp .game.tight .roofs { height: max(110px, var(--visible) - 232px); }
+.fp .game.tight .shore { height: max(150px, var(--visible) - 166px); }
+.fp .game.tight .surf .note { margin-top: 6px; }
 .fp .game.tight .saved { padding: 5px 9px; min-width: 104px; font-size: .78rem; }
 .fp .game.tight .saved b { font-size: 1.5rem; }
 .fp .game.tight .target { height: 56px; margin-top: 6px; }

@@ -8,6 +8,7 @@ import CatGame from "./CatGame";
 import { GameProps } from "./gameInfo";
 import MemoryGame from "./MemoryGame";
 import RaceGame from "./RaceGame";
+import WaveGame from "./WaveGame";
 
 const onEnd = jest.fn();
 
@@ -145,5 +146,58 @@ describe("À pas de chat", () => {
     expect(accuracy).toBe(100);
     expect(seconds).toBeGreaterThan(45);
     expect(seconds).toBeLessThan(47);
+  });
+});
+
+describe("Avant la vague", () => {
+  const word = (container: HTMLElement) => container.querySelector(".shore .word")?.textContent ?? "";
+
+  test("la vague attend la première lettre et s'arrête en pause", () => {
+    const { container } = play(WaveGame, "vague", "vélo fenêtre");
+    wait(30000);
+    expect(word(container)).toBe("vélo");
+    type("v");
+    wait(1000);
+    fireEvent.blur(screen.getByRole("textbox"));
+    wait(30000);
+    expect(word(container)).toBe("vélo");
+    fireEvent.focus(screen.getByRole("textbox"));
+    wait(8000);
+    expect(screen.getByRole("status")).toHaveTextContent("Emporté");
+    expect(word(container)).toBe("fenêtre");
+  });
+
+  test("une faute dit quelle touche utiliser et fait avancer la vague une seule fois", () => {
+    const { container } = play(WaveGame, "vague", "vélo fenêtre");
+    type("veee");
+    expect(screen.getByRole("status")).toHaveTextContent("« é » : touche 2. La vague avance !");
+    wait(2000);
+    expect(screen.getByRole("status")).toHaveTextContent("La vague avance");
+    type("élo");
+    expect(word(container)).toBe("fenêtre");
+    type("fenêtre");
+    wait(2500);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 90, game: { hit: 2, count: 2, stars: 3, castle: 2 } });
+  });
+
+  test("un mot emporté coûte un morceau du château", () => {
+    play(WaveGame, "vague", "vélo fenêtre");
+    type("vélofen");
+    wait(20000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 1, count: 2, stars: 1, castle: 0 } });
+  });
+
+  test("quinze mots, des plus courts aux plus longs", () => {
+    const { container } = play(WaveGame, "vague", LESSONS.find((l) => l.kind === "vague")!.text);
+    const sizes: number[] = [];
+    for (let i = 0; i < 15; i++) {
+      sizes.push(word(container).length);
+      type(word(container));
+    }
+    expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+    wait(2500);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 15, count: 15, stars: 3, castle: 15 } });
   });
 });

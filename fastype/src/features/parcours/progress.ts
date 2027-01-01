@@ -19,7 +19,7 @@ export interface TypingResult {
 
 export interface LessonResult extends TypingResult {
   /** Rempli par les jeux, qui comptent eux-mêmes leurs étoiles. */
-  game?: { stars: number; hit: number; count: number; unit: string; record?: number };
+  game?: { stars: number; hit: number; count: number; unit: string; record?: number; castle?: number };
   race?: { won: boolean };
 }
 

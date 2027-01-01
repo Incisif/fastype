@@ -1,7 +1,7 @@
 // Le parcours : 8 chapitres de 15 leçons.
 // Une ligne : [touche affichée, nom, type, touches nouvelles, texte].
 // Règle : une leçon n'utilise que des touches déjà apprises (vérifié par lessons.test.ts).
-export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat";
+export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague";
 export type LessonKind = "touches" | "mots" | "phrase" | GameKind;
 type Row = [cap: string, name: string, kind: LessonKind, keys: string, text: string];
 
@@ -129,7 +129,7 @@ export const COURSE: Chapter[] = [
       ["Phrase", "La forêt en fête", "phrase", "", "même à minuit, la forêt fête le retour du garçon où tout a commencé"],
       ["Jeu", "La course", "course", "", "le phare éclaire la mer, là où les bateaux rentrent après la pêche"],
       ["Phrase", "Le goûter", "phrase", "", "après la récré, les élèves goûtent un gâteau à la crème très léger"],
-      ["Jeu", "Montgolfières", "ballons", "", "été fête voilà leçon hôtel maïs forêt garçon rivière canoë pêche château drôle fenêtre"],
+      ["Jeu", "Avant la vague", "vague", "", "vélo fête zèbre tête idée rêve forêt hôtel leçon école étoile sirène colère flèche légume crêpe glaçon réveil église fusée château fenêtre rivière lumière bientôt sorcière planète français théâtre célèbre tempête mystère phénomène kilomètre téléphone télévision température hélicoptère bibliothèque"],
     ],
   },
   {
