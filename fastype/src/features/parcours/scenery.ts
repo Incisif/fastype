@@ -15,7 +15,7 @@ import roofsSmall from "../../assets/decors/7-petit.webp";
 import night from "../../assets/decors/8.webp";
 import nightSmall from "../../assets/decors/8-petit.webp";
 
-// Une image par chapitre, transparente en haut : le ciel est un dégradé CSS.
+// Une image par chapitre au format 20:9, avec son propre ciel.
 export const SCENES = [coast, lavender, lake, forest, cliffs, village, roofs, night];
 
 // Les mêmes images, deux fois moins larges, pour les téléphones.
@@ -23,11 +23,19 @@ export const SMALL_SCENES = [
   coastSmall, lavenderSmall, lakeSmall, forestSmall, cliffsSmall, villageSmall, roofsSmall, nightSmall,
 ];
 
-// Le ciel d'un chapitre finit sur la couleur où commence le suivant.
-export const SKY = [
-  "#d6edfa", "#bfe3f8", "#9bd3f3", "#84c8ee", "#a9d2ec", "#f8bd9c", "#73588f", "#2b3c7a", "#101c42",
+// Les couleurs du ciel en haut de chaque image, à gauche et à droite.
+// Le fond de la page les reprend pour prolonger le ciel sans raccord visible.
+const SKY = [
+  ["#c7e2e7", "#f7e0d0"],
+  ["#c2e2ed", "#e9ebdb"],
+  ["#b5d8e8", "#f7e7d3"],
+  ["#b7d7d3", "#dce5c9"],
+  ["#c7e2ea", "#e5ede1"],
+  ["#afacca", "#f3b79e"],
+  ["#889dbf", "#b6a4c7"],
+  ["#243a5c", "#395b80"],
 ];
 
 export const skyOf = (chapter: number) => ({
-  background: `linear-gradient(${SKY[chapter]}, ${SKY[chapter + 1]})`,
+  background: `linear-gradient(100deg, ${SKY[chapter].join(", ")})`,
 });

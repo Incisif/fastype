@@ -7,6 +7,7 @@ import Page from "../../components/parcours/Page";
 import Phrase from "../../components/parcours/Phrase";
 import Scene from "../../components/parcours/Scene";
 import { LESSONS } from "../../features/parcours/lessons";
+import { skyOf } from "../../features/parcours/scenery";
 import { totalStars, useProgress } from "../../features/parcours/progress";
 import useAuth from "../../hooks";
 import { useLessonTyping } from "../../hooks/useLessonTyping";
@@ -50,7 +51,7 @@ const Home = () => {
 
   return (
     <Page>
-      <section className="hero">
+      <section className="hero" style={skyOf(LAVENDER)}>
         <Scene chapter={LAVENDER} />
         <div className="wrap">
           <div>

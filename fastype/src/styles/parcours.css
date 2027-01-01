@@ -41,7 +41,7 @@
 .fp .star.on { fill: var(--star); stroke: #8a5a00; }
 
 /* Accueil */
-.fp .hero { position: relative; overflow: hidden; min-height: calc(100vh - 68px); background: linear-gradient(#b5def6, #e6f5fd 75%); padding: clamp(28px, 7vh, 76px) 0 190px; }
+.fp .hero { position: relative; overflow: hidden; min-height: calc(100vh - 68px); padding: clamp(28px, 7vh, 76px) 0 190px; }
 .fp .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
 .fp .hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.7rem); font-weight: 950; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 .fp .hero p { margin: 20px 0 28px; font-size: 1.2rem; max-width: 34ch; }
@@ -49,8 +49,8 @@
 .fp .try { background: var(--white); border-radius: 22px; padding: 24px; box-shadow: 0 16px 0 -6px #14264a1f; }
 .fp .try h2 { font-size: 1.05rem; font-weight: 800; }
 .fp .try .phrase { font-size: 2.9rem; margin: 4px 0 14px; }
-.fp .scene { position: absolute; left: 0; bottom: 0; width: 100%; height: max(400px, 45vw); object-fit: cover; object-position: 50% 100%; pointer-events: none; display: block; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.fp .hero .scene { -webkit-mask-image: linear-gradient(transparent 26%, #000 48%); mask-image: linear-gradient(transparent 26%, #000 48%); }
+/* Le paysage entier, sans zoom. Son bord haut se fond dans le ciel de la page. */
+.fp .scene { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 20 / 9; pointer-events: none; display: block; -webkit-mask-image: linear-gradient(transparent, #000 13%); mask-image: linear-gradient(transparent, #000 13%); }
 .fp .hero .quiet { background: var(--white); border-radius: 12px; padding: 12px 18px; text-decoration: none; }
 
 /* Carte du parcours */
@@ -60,7 +60,7 @@
 .fp .chapter .place { font-size: 1.2rem; font-weight: 700; }
 .fp .chapter .meta { font-weight: 750; margin-top: 10px; }
 .fp .chapter .intro { max-width: 52ch; margin: 6px 0 30px; }
-.fp .start { position: relative; z-index: 2; background: #d6edfa; padding: 34px 0 0; }
+.fp .start { position: relative; z-index: 2; padding: 34px 0 0; }
 .fp .start .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; }
 .fp .start p { max-width: 50ch; }
 .fp .rowkeys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
@@ -278,6 +278,14 @@
   .fp .duo, .fp .keys { grid-template-columns: minmax(0, 1fr); }
   .fp .lead { grid-template-columns: 1fr 1fr; }
   .fp .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+}
+/* Sur téléphone, la feuille cacherait le paysage : il passe au-dessus d'elle. */
+@media (max-width: 700px) {
+  .fp .lesson { padding-top: 0; }
+  .fp .lesson .scene { position: static; -webkit-mask-image: none; mask-image: none; }
+  /* Un jeu a besoin de toute la hauteur : le bas de l'aire doit rester visible. */
+  .fp .lesson.game { padding-top: 14px; }
+  .fp .lesson.game .scene { display: none; }
 }
 @media (max-width: 640px) {
   .fp .wrap, .fp .lesson .wrap, .fp .result .wrap { width: calc(100% - 28px); }
