@@ -67,6 +67,7 @@ const Footer: React.FC = () => {
           <Title>À propos</Title>
           <FooterLinks to="/about">À propos de Fastype</FooterLinks>
           <FooterLinks to="/contact">Me contacter</FooterLinks>
+          <FooterLinks to="/confidentialite">Données personnelles</FooterLinks>
           <ExternalLink href="https://portfolio.desem.dev/">
             Portfolio
           </ExternalLink>

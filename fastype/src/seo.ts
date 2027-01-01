@@ -61,6 +61,13 @@ export const PUBLIC_PAGES: (PageMeta & { path: string; source: string })[] = [
     title: "Contact | Fastype",
     description: "Pose une question, signale un bug ou propose une idée pour Fastype.",
   },
+  {
+    path: "/confidentialite",
+    file: "confidentialite.html",
+    source: "src/pages/Privacy/index.tsx",
+    title: "Données personnelles | Fastype",
+    description: "Ce que Fastype garde de tes données, pourquoi, pendant combien de temps, et comment tout effacer.",
+  },
 ];
 
 /** Page servie pour toutes les autres adresses, et pour celles qui n'existent pas. */

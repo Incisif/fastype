@@ -91,6 +91,13 @@ const LoginModal = ({ onClose, initialMode }: LoginModalProps) => {
         {message.error && <p className="message error" role="alert">{message.error}</p>}
         {message.info && <p className="message" role="status">{message.info}</p>}
 
+        {!isLogin && (
+          <p className="privacy">
+            Ton compte garde ton nom, ton email et tes résultats.{" "}
+            <a href="/confidentialite" target="_blank" rel="noopener">Tes données en détail</a>
+          </p>
+        )}
+
         <p className="switch">
           {isLogin ? "Pas encore de compte ?" : "Déjà un compte ?"}{" "}
           <button

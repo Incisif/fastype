@@ -38,6 +38,7 @@ const About = () => (
             <Link to="/contact">me le demander</Link>.
           </p>
           <p>Fastype ne mesure pas les visites et n'affiche pas de publicité.</p>
+          <Link to="/confidentialite">Tout savoir sur tes données</Link>
         </section>
 
         <section className="panel">

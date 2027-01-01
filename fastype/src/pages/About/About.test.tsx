@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { store } from "../../store/store";
 import Contact from "../Contact";
+import Privacy from "../Privacy";
 import About from "./index";
 
 const show = (page: JSX.Element) =>
@@ -20,6 +21,14 @@ describe("Pages d'information", () => {
     expect(screen.getByText(/120 leçons en 8 chapitres/)).toBeInTheDocument();
     expect(screen.getByText("Voir le parcours")).toHaveAttribute("href", "/");
     expect(screen.getByText("me le demander")).toHaveAttribute("href", "/contact");
+  });
+
+  test("Données personnelles dit comment effacer son compte et qui contacter", () => {
+    show(<Privacy />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Données personnelles");
+    expect(screen.getByText("Mon compte")).toHaveAttribute("href", "/compte");
+    expect(screen.getByText("Écris-moi")).toHaveAttribute("href", "/contact");
+    expect(screen.getByText("CNIL")).toHaveAttribute("href", expect.stringContaining("cnil.fr"));
   });
 
   test("Contact donne un moyen privé et un moyen public", () => {
