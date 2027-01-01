@@ -9,6 +9,9 @@ export const PERIODS = [
   { days: ALL, label: "Tout" },
 ];
 
+export const periodTitle = (days: number) =>
+  days === ALL ? "Bilan complet" : `Bilan sur ${days} jours`;
+
 /** Les séances de la période choisie, et celles d'une période aussi longue juste avant. */
 export const splitByPeriod = <T extends Session>(all: T[], days: number, now: number) => {
   if (days === ALL) return { sessions: all, before: [] as T[] };
@@ -27,10 +30,10 @@ export const compare = (
   unit: string,
   days: number
 ) => {
-  if (days === ALL) return "depuis le début";
-  if (!before.length) return "pas encore de comparaison";
+  if (days === ALL) return "Depuis le début";
+  if (!before.length) return "Pas encore de comparaison";
   const gap = now - average(before, value);
   const reference = `par rapport aux ${days} jours d'avant`;
-  if (!gap) return `stable ${reference}`;
+  if (!gap) return `Stable ${reference}`;
   return `${gap > 0 ? "+" : "−"}${unit === "point" ? plural(Math.abs(gap), unit) : `${Math.abs(gap)} ${unit}`} ${reference}`;
 };

@@ -28,7 +28,10 @@ const type = (text: string) => {
   for (const value of text) fireEvent.input(input, { target: { value } });
 };
 
-beforeEach(() => act(() => saveProgress(EMPTY_PROGRESS)));
+beforeEach(() => {
+  window.scrollTo = jest.fn();
+  act(() => saveProgress(EMPTY_PROGRESS));
+});
 
 describe("page d'une leçon", () => {
   it("enregistre le résultat et ouvre la leçon suivante", () => {

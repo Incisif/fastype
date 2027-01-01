@@ -54,6 +54,12 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
   const shown = active === null ? null : points[Math.min(active, last)];
   const shownX = active === null ? 0 : x(Math.min(active, last));
 
+  const line = points
+    .map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`)
+    .join("");
+  // La surface n'a de sens que si l'échelle part de zéro, les points que s'ils ont la place.
+  const showArea = min === 0 && last > 0;
+  const showDots = last > 0 && plot / last >= 14;
   const showGoal = goal !== undefined && goal <= max;
   return (
     <div className="chart" ref={host}>
@@ -72,15 +78,18 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
       >
         {[min, (min + max) / 2, max].map((tick) => (
           <g key={tick}>
-            <path d={`M${LEFT} ${y(tick)}H${width - RIGHT}`} stroke="#d9e4ec" />
+            <path d={`M${LEFT} ${y(tick)}H${width - RIGHT}`} stroke="#d4e3e9" />
             <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end">{Math.round(tick)}</text>
           </g>
         ))}
         {showGoal && (
-          <path d={`M${LEFT} ${y(goal)}H${width - RIGHT}`} stroke="#7b8aa3" strokeDasharray="4 5" />
+          <path d={`M${LEFT} ${y(goal)}H${width - RIGHT}`} stroke="#5f7486" strokeDasharray="4 5" />
+        )}
+        {showArea && (
+          <path d={`${line}V${y(min)}H${LEFT}Z`} fill={color} opacity=".13" />
         )}
         <path
-          d={points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join("")}
+          d={line}
           fill="none"
           stroke={color}
           strokeWidth="2.5"
@@ -88,7 +97,10 @@ const LineChart = ({ points, label, unit, color, min, max, goal }: Props) => {
           strokeLinecap="round"
         />
         {showGoal && <text className="goal" x={LEFT + 4} y={y(goal) + 17}>objectif {goal}</text>}
-        <circle cx={x(last)} cy={y(points[last].value)} r="5" fill={color} stroke="#fff" strokeWidth="2" />
+        {showDots && points.map((p, i) => (
+          <circle key={p.date} cx={x(i)} cy={y(p.value)} r="3.5" fill="#fff" stroke={color} strokeWidth="2" />
+        ))}
+        <circle cx={x(last)} cy={y(points[last].value)} r="6.5" fill="#eca075" stroke="#20374a" strokeWidth="2" />
         <text className="end" x={x(last) + 10} y={y(points[last].value) + 5}>
           {points[last].value}{unit === "%" && " %"}
         </text>

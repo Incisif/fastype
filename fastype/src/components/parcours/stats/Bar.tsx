@@ -1,16 +1,18 @@
 interface Props {
   label: string;
-  /** Longueur de la barre, de 0 à 1. */
-  size: number;
+  /** Longueur de la barre, en pourcentage CSS. */
+  size: string;
   value: string;
-  gold?: boolean;
+  /** Petit paysage devant le nom. */
+  image?: string;
 }
 
-const Bar = ({ label, size, value, gold = false }: Props) => (
-  <div className={`barrow ${gold ? "gold" : ""}`}>
+const Bar = ({ label, size, value, image }: Props) => (
+  <div className={`barrow ${image ? "gold" : ""}`}>
+    {image && <img src={image} alt="" width="74" height="33" />}
     <span>{label}</span>
     <i>
-      <u style={{ width: `${Math.min(100, size * 100)}%` }} />
+      <u style={{ width: size }} />
     </i>
     <b>{value}</b>
   </div>

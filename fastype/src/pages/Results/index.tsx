@@ -3,11 +3,14 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Page from "../../components/parcours/Page";
 import SheetScreen from "../../components/parcours/SheetScreen";
+import Figures from "../../components/parcours/stats/Figures";
 import { plural, practiceTime } from "../../components/parcours/stats/format";
+import { Gauge, Stopwatch, Target, Trophy } from "../../components/parcours/stats/icons";
 import PeriodPicker from "../../components/parcours/stats/PeriodPicker";
-import { compare, splitByPeriod } from "../../components/parcours/stats/period";
+import { compare, periodTitle, splitByPeriod } from "../../components/parcours/stats/period";
 import ScoreCharts from "../../components/parcours/stats/ScoreCharts";
 import SessionsTable from "../../components/parcours/stats/SessionsTable";
+import Summit from "../../components/parcours/stats/Summit";
 import { Session } from "../../features/parcours/progress";
 import { average, startOfDay } from "../../features/parcours/stats";
 import { levelName, loadTrainings, toSession } from "../../features/training/training";
@@ -96,48 +99,60 @@ const Results = () => {
 
   return (
     <Page>
-      <section className="stats">
-        <div className="wrap">
-          <div className="shead">
-            <h1>Mes entraînements</h1>
-            <PeriodPicker value={period} onChange={setPeriod} />
-          </div>
+      <section className="stats board">
+        <Summit title="Mes entraînements">
           <p className="demo">
             Tes textes de l'entraînement libre.{" "}
             <button type="button" className="quiet" onClick={() => navigate("/progres")}>
               Voir mes progrès dans le parcours
             </button>
           </p>
+        </Summit>
+
+        <div className="wrap">
+          <div className="shead">
+            <h2>{periodTitle(period)}</h2>
+            <PeriodPicker value={period} onChange={setPeriod} />
+          </div>
 
           {!sessions.length ? (
-            <section className="panel empty">
+            <section className="nothing">
               <h2>Aucun texte sur cette période</h2>
               <p>Choisis « Tout » pour revoir tes textes plus anciens.</p>
             </section>
           ) : (
             <>
-              <dl className="lead">
-                <div>
-                  <dt>Vitesse moyenne</dt>
-                  <dd>{speed} <small>mots/min</small></dd>
-                  <dd className="vs">{compare(speed, before, "speed", "mots/min", period)}</dd>
-                </div>
-                <div>
-                  <dt>Précision moyenne</dt>
-                  <dd>{accuracy} <small>%</small></dd>
-                  <dd className="vs">{compare(accuracy, before, "accuracy", "point", period)}</dd>
-                </div>
-                <div>
-                  <dt>Temps de frappe</dt>
-                  <dd>{practiceTime(sessions.reduce((sum, s) => sum + s.seconds, 0))}</dd>
-                  <dd className="vs">{plural(sessions.length, "texte")}</dd>
-                </div>
-                <div>
-                  <dt>Record de vitesse</dt>
-                  <dd>{best} <small>mots/min</small></dd>
-                  <dd className="vs">depuis le début</dd>
-                </div>
-              </dl>
+              <Figures
+                items={[
+                  {
+                    icon: <Gauge speed={speed} />,
+                    label: "Vitesse moyenne",
+                    value: speed,
+                    unit: "mots/min",
+                    note: compare(speed, before, "speed", "mots/min", period),
+                  },
+                  {
+                    icon: <Target />,
+                    label: "Précision moyenne",
+                    value: accuracy,
+                    unit: "%",
+                    note: compare(accuracy, before, "accuracy", "point", period),
+                  },
+                  {
+                    icon: <Stopwatch />,
+                    label: "Temps de frappe",
+                    value: practiceTime(sessions.reduce((sum, s) => sum + s.seconds, 0)),
+                    note: plural(sessions.length, "texte"),
+                  },
+                  {
+                    icon: <Trophy />,
+                    label: "Record de vitesse",
+                    value: best,
+                    unit: "mots/min",
+                    note: "Depuis le début",
+                  },
+                ]}
+              />
               <ScoreCharts sessions={sessions} timed={sessions} />
               <SessionsTable key={period} sessions={sessions} heading="Texte" nameOf={nameOf} />
             </>

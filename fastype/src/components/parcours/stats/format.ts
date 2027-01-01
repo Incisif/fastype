@@ -18,4 +18,7 @@ export const percent = (rate: number) => {
   return `${value < 10 ? value.toFixed(1).replace(".", ",") : Math.round(value)} %`;
 };
 
+/** Longueur d'une barre d'erreur. Elle est pleine à 20 %, ou au pire taux de la liste s'il est plus haut. */
+export const barSize = (rate: number, worst: number) => `${(rate / Math.max(0.2, worst)) * 100}%`;
+
 export const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
