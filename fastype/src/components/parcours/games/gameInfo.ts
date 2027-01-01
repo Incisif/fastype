@@ -8,6 +8,7 @@ export const GAME_INFO: Record<GameKind, { title: string; rule: string; scene: n
   etoiles: { title: "Étoiles filantes", rule: "Tape chaque touche avant que son étoile ne touche le sol.", scene: 7 },
   memoire: { title: "Mémoire", rule: "Regarde le mot, il disparaît, puis tape-le.", scene: 0 },
   course: { title: "La course", rule: "Tape le texte pour pédaler. Arrive avant le lièvre !", scene: 2 },
+  chat: { title: "À pas de chat", rule: "Chaque mot réveille un pigeon. Une faute fait foncer le chat !", scene: 6 },
 };
 
 export interface GameProps {
@@ -67,3 +68,22 @@ export const createTally = () => {
     }),
   };
 };
+
+/** Durée d'une partie de « À pas de chat », en secondes. */
+export const CAT_TIME = 40;
+const RECORD_KEY = "fastype-record-chat";
+
+/** Garde le meilleur score dans ce navigateur et le renvoie. */
+export const recordWith = (score: number) => {
+  try {
+    const best = Math.max(score, Number(localStorage.getItem(RECORD_KEY)) || 0);
+    localStorage.setItem(RECORD_KEY, String(best));
+    return best;
+  } catch {
+    return score;
+  }
+};
+
+/** Nombre de mots à taper pour tenir la vitesse visée par le chapitre. */
+export const pigeonGoal = (words: string[], goal: number) =>
+  Math.round((goal * 5 * (CAT_TIME / 60) * words.length) / words.join("").length);

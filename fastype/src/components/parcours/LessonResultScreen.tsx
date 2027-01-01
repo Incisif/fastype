@@ -27,6 +27,16 @@ const adviceFor = (index: number, result: LessonResult, stars: number) => {
     if (stars === 2) return "Tu bats le lièvre ! La troisième étoile demande 95 % de précision.";
     return `Le lièvre arrive premier. Il roule à ${goal} mots par minute.`;
   }
+  if (result.game?.record !== undefined) {
+    const { hit, count } = result.game;
+    const need = (rate: number) => Math.ceil(rate * count);
+    return [
+      `Il faut ${need(0.5)} pigeons pour continuer. Évite les fautes\u00a0: elles te volent du temps.`,
+      `${hit} pigeons sauvés\u00a0! La deuxième étoile en demande ${need(0.8)}.`,
+      `${hit} pigeons sauvés\u00a0! La troisième étoile en demande ${need(0.95)}.`,
+      "Le chat repart avec une seule plume.",
+    ][stars];
+  }
   if (result.game) {
     return [
       "Il faut la moitié pour continuer. Vise d'abord la première lettre.",

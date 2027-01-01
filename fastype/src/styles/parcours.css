@@ -191,6 +191,23 @@
 .fp .timer i { display: block; height: 100%; background: var(--action); transform-origin: left; }
 .fp .memo.hidden .timer { visibility: hidden; }
 @keyframes drain { to { transform: scaleX(0); } }
+/* À pas de chat : le toit en bas, le paysage derrière, le mot dessous à hauteur fixe. */
+.fp .rooftops { cursor: text; }
+.fp .rooftops .roofs { position: relative; isolation: isolate; overflow: hidden; height: clamp(200px, 44vw, min(420px, 100vh - 400px)); border-radius: 6px; }
+.fp .rooftops .scene { bottom: 17%; height: 100%; object-fit: cover; object-position: 12% 100%; }
+.fp .rooftops .dusk { position: absolute; inset: 0; z-index: -1; background: linear-gradient(#0d1536, #1a1f45); opacity: 0; }
+.fp .rooftops svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp .rooftops .saved { position: absolute; top: 12px; right: 12px; margin: 0; min-width: 124px; padding: 8px 12px 7px; border-radius: 6px; background: #20283fd9; color: #fff; text-align: center; font-size: .9rem; font-weight: 750; line-height: 1.2; }
+.fp .rooftops .saved b { display: block; font-size: 2.3rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.fp .rooftops .target { container-type: inline-size; display: flex; justify-content: center; align-items: center; height: 68px; margin-top: 12px; font-weight: 850; line-height: 1.25; }
+.fp .rooftops .target span { min-width: .5em; padding: 0 .07em; border-radius: 6px; text-align: center; font-size: min(3rem, 90cqw / var(--letters)); }
+.fp .rooftops .target .ok { color: var(--good); }
+.fp .rooftops .target .here { background: var(--coral-pale); box-shadow: 0 0 0 2px var(--ink); }
+.fp .rooftops .target .wrong { background: var(--bad); color: var(--white); box-shadow: 0 0 0 2px var(--bad); }
+.fp .rooftops .target b { font-size: 2.2rem; font-weight: 900; }
+.fp .rooftops .ahead { display: flex; justify-content: center; gap: 1em; height: 1.6em; font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }
+.fp .rooftops .note { height: 1.5em; text-align: center; font-weight: 750; color: var(--good); }
+.fp .rooftops .note.bad { color: var(--bad); }
 /* La piste occupe les 130 px du bas : deux couloirs, le paysage au-dessus. */
 .fp .track { height: clamp(280px, 32vw, 338px); background: #d9e8ea; }
 .fp .track::before { content: ""; position: absolute; inset: auto 0 0; height: 130px; background: #ce9d71; border-top: 5px solid #9da877; z-index: -1; }
@@ -347,7 +364,10 @@
 .fp .facts { display: flex; justify-content: center; gap: clamp(24px, 7vw, 64px); margin-bottom: 28px; }
 .fp .facts dt { font-weight: 650; color: var(--ink-soft); }
 .fp .facts dd { font-weight: 900; font-size: 1.9rem; line-height: 1.2; }
-.fp .facts div { display: flex; flex-direction: column-reverse; }
+.fp .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.fp .facts dd { white-space: nowrap; }
+/* Quatre chiffres ne tiennent pas sur une ligne de téléphone. */
+@media (max-width: 480px) { .fp .facts:has(div:nth-child(4)) { display: grid; grid-template-columns: auto auto; gap: 16px 40px; } }
 .fp .missed { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; font-weight: 700; }
 .fp .result .cta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
 
@@ -390,6 +410,10 @@
 .fp .game.tight .lhead { margin-bottom: 10px; }
 .fp .lesson.game.tight { padding-top: 8px; }
 .fp .game.tight .field { height: max(170px, var(--visible) - 132px); }
+.fp .game.tight .roofs { height: max(110px, var(--visible) - 232px); }
+.fp .game.tight .saved { padding: 5px 9px; min-width: 104px; font-size: .78rem; }
+.fp .game.tight .saved b { font-size: 1.5rem; }
+.fp .game.tight .target { height: 56px; margin-top: 6px; }
 .fp .game.tight .memo { min-height: max(170px, var(--visible) - 132px); padding: 20px 0; }
 .fp .game.tight .track { height: clamp(130px, var(--visible) - 290px, 290px); }
 @media (max-width: 640px) {
