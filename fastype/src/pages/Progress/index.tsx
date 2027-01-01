@@ -1,31 +1,44 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LessonResultScreen from "../../components/parcours/LessonResultScreen";
 import Page from "../../components/parcours/Page";
 import SheetScreen from "../../components/parcours/SheetScreen";
-import Bar from "../../components/parcours/stats/Bar";
 import CalendarPanel from "../../components/parcours/stats/CalendarPanel";
-import { dateText, percent, plural, practiceTime } from "../../components/parcours/stats/format";
+import CoursePanel from "../../components/parcours/stats/CoursePanel";
+import Figures from "../../components/parcours/stats/Figures";
+import FingersPanel from "../../components/parcours/stats/FingersPanel";
+import { plural, practiceTime } from "../../components/parcours/stats/format";
+import { Flame, Gauge, Stopwatch, Target } from "../../components/parcours/stats/icons";
 import KeysPanel from "../../components/parcours/stats/KeysPanel";
+import { compare, periodTitle, splitByPeriod } from "../../components/parcours/stats/period";
 import PeriodPicker from "../../components/parcours/stats/PeriodPicker";
-import { compare, splitByPeriod } from "../../components/parcours/stats/period";
+import RecordsPanel from "../../components/parcours/stats/RecordsPanel";
 import ScoreCharts from "../../components/parcours/stats/ScoreCharts";
 import SessionsTable from "../../components/parcours/stats/SessionsTable";
+import Summit from "../../components/parcours/stats/Summit";
 import SyncNote from "../../components/parcours/stats/SyncNote";
+import WeakKeys from "../../components/parcours/stats/WeakKeys";
 import TextLesson from "../../components/parcours/TextLesson";
-import { FINGER_NAMES } from "../../features/parcours/keyboardMap";
 import { COURSE, isGame, LESSONS } from "../../features/parcours/lessons";
 import {
   currentLesson, getProgress, saveProgress, Session, TARGETED, TypingResult,
   useProgress, withResult,
 } from "../../features/parcours/progress";
 import {
-  average, buildDrill, calendar, countKeys, errorRate, exampleSessions,
-  startOfDay, streaks, textsOnly, typedChars, weakKeys,
+  average, buildDrill, calendar, countKeys, exampleSessions, startOfDay, streaks, textsOnly,
+  weakKeys,
 } from "../../features/parcours/stats";
 
 const LAKE = 2;
-const FINGER_ORDER = [0, 1, 2, 3, 5, 6, 7, 8, 9];
+
+// « Séances » et « Clavier » dépendent de la période, les autres vues non.
+const VIEWS = [
+  { id: "keys", label: "Clavier", byPeriod: true },
+  { id: "activity", label: "Activité", byPeriod: false },
+  { id: "sessions", label: "Séances", byPeriod: true },
+  { id: "course", label: "Ton parcours", byPeriod: false },
+  { id: "records", label: "Tes records", byPeriod: false },
+];
 
 const nameOf = (session: Session) => {
   const lesson = LESSONS[session.lesson];
@@ -39,6 +52,10 @@ const Drill = ({ chars, onLeave }: { chars: string[]; onLeave: () => void }) => 
   const [text, setText] = useState(newText);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<TypingResult | null>(null);
+  // Le bouton qui ouvre l'exercice est plus bas dans la page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const restart = () => {
     setText(newText());
     setResult(null);
@@ -71,6 +88,7 @@ const Progress = () => {
   const progress = useProgress();
   const [period, setPeriod] = useState(30);
   const [example, setExample] = useState(false);
+  const [chosenView, setChosenView] = useState("keys");
   const [drill, setDrill] = useState<string[] | null>(null);
   const now = Date.now();
   const today = startOfDay(now);
@@ -93,8 +111,8 @@ const Progress = () => {
     );
   }
 
+  const next = currentLesson(progress) + 1;
   if (!all.length) {
-    const next = currentLesson(progress) + 1;
     return (
       <Page>
         <SheetScreen chapter={LAKE} className="result">
@@ -120,142 +138,139 @@ const Progress = () => {
   const speed = average(texts, "speed");
   const accuracy = average(sessions, "accuracy");
   const streak = streaks(all, now);
-  const goal = LESSONS[example ? all[all.length - 1].lesson : currentLesson(progress)].goal;
+  const current = LESSONS[example ? all[all.length - 1].lesson : currentLesson(progress)];
   const weak = weakKeys(chars);
-  const record = textsOnly(all)
-    .filter((s) => s.accuracy >= 90)
-    .reduce<Session | null>((best, s) => (!best || s.speed > best.speed ? s : best), null);
   const stars: Record<number, number> = example
     ? Object.fromEntries(all.map((s) => [s.lesson, s.accuracy >= 95 ? 3 : 2]))
     : progress.stars;
+  const passed = LESSONS.filter((l) => stars[l.index]);
+  const views = VIEWS.filter((v) => sessions.length || !v.byPeriod);
+  const view = views.some((v) => v.id === chosenView) ? chosenView : views[0].id;
 
   return (
     <Page>
-      <section className="stats">
-        <div className="wrap">
-          <div className="shead">
-            <h1>Mes progrès</h1>
-            <PeriodPicker value={period} onChange={setPeriod} />
+      <section className="stats board">
+        <Summit title="Mes progrès">
+          <p className="journey">
+            <strong>{passed.length} / {LESSONS.length} leçons réussies</strong>{" "}
+            <span>Chapitre {current.chapter + 1} : {COURSE[current.chapter].name}</span>
+          </p>
+          <div className="steps" aria-hidden="true">
+            {COURSE.map((chapter, c) => {
+              const done = passed.filter((l) => l.chapter === c).length;
+              return (
+                <i key={chapter.name}>
+                  <u style={{ width: `${(done / chapter.lessons.length) * 100}%` }} />
+                </i>
+              );
+            })}
           </div>
-          {!example && <SyncNote />}
-          {example && (
+          {example ? (
             <p className="demo">
               Ce sont des données d'exemple.{" "}
               <button type="button" className="quiet" onClick={() => setExample(false)}>
                 Revenir à mes résultats
               </button>
             </p>
+          ) : (
+            <SyncNote />
           )}
+        </Summit>
+
+        <div className="wrap">
+          <div className="shead">
+            <h2>{periodTitle(period)}</h2>
+            <PeriodPicker value={period} onChange={setPeriod} />
+          </div>
 
           {!sessions.length ? (
-            <section className="panel empty">
+            <section className="nothing">
               <h2>Aucune séance sur cette période</h2>
               <p>Choisis « Tout » pour revoir tes séances plus anciennes.</p>
             </section>
           ) : (
             <>
-              <dl className="lead">
-                <div>
-                  <dt>Vitesse moyenne</dt>
-                  <dd>{texts.length ? <>{speed} <small>mots/min</small></> : "—"}</dd>
-                  <dd className="vs">
-                    {texts.length
+              <Figures
+                items={[
+                  {
+                    icon: <Gauge speed={speed} />,
+                    label: "Vitesse moyenne",
+                    value: texts.length ? speed : "—",
+                    unit: texts.length ? "mots/min" : undefined,
+                    note: texts.length
                       ? compare(speed, textsOnly(before), "speed", "mots/min", period)
-                      : "seulement des jeux"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Précision moyenne</dt>
-                  <dd>{accuracy} <small>%</small></dd>
-                  <dd className="vs">{compare(accuracy, before, "accuracy", "point", period)}</dd>
-                </div>
-                <div>
-                  <dt>Temps de frappe</dt>
-                  <dd>{practiceTime(sessions.reduce((sum, s) => sum + s.seconds, 0))}</dd>
-                  <dd className="vs">{plural(sessions.length, "séance")}</dd>
-                </div>
-                <div>
-                  <dt>Jours d'affilée</dt>
-                  <dd>{streak.now}</dd>
-                  <dd className="vs">record : {plural(streak.best, "jour")}</dd>
-                </div>
-              </dl>
-
-              <ScoreCharts sessions={sessions} timed={texts} goal={goal} />
-
-              <KeysPanel physical={physical} weak={weak} onDrill={() => setDrill(weak.map((k) => k.char))} />
-
-              <div className="duo">
-                <section className="panel">
-                  <h2>Tes doigts</h2>
-                  <p>Taux d'erreur de chaque doigt</p>
-                  {FINGER_ORDER.filter((finger) => fingers[finger]).map((finger) => {
-                    const rate = errorRate(fingers[finger]);
-                    const name = finger === 5 ? "pouces" : FINGER_NAMES[finger];
-                    return (
-                      <Bar
-                        key={finger}
-                        label={name[0].toUpperCase() + name.slice(1)}
-                        size={rate * 5}
-                        value={percent(rate)}
-                      />
-                    );
-                  })}
-                </section>
-                <CalendarPanel days={calendar(all, now)} />
+                      : "Seulement des jeux",
+                  },
+                  {
+                    icon: <Target />,
+                    label: "Précision moyenne",
+                    value: accuracy,
+                    unit: "%",
+                    note: compare(accuracy, before, "accuracy", "point", period),
+                  },
+                  {
+                    icon: <Stopwatch />,
+                    label: "Temps de frappe",
+                    value: practiceTime(sessions.reduce((sum, s) => sum + s.seconds, 0)),
+                    note: plural(sessions.length, "séance"),
+                  },
+                  {
+                    icon: <Flame />,
+                    label: "Jours d'affilée",
+                    value: streak.now,
+                    note: `Record : ${plural(streak.best, "jour")}`,
+                  },
+                ]}
+              />
+              <div className="analysis">
+                <ScoreCharts
+                  key={`${period}-${example}`}
+                  sessions={sessions}
+                  timed={texts}
+                  goal={current.goal}
+                />
+                <WeakKeys
+                  weak={weak}
+                  onDrill={() => setDrill(weak.map((k) => k.char))}
+                  next={next}
+                  onNext={() => navigate(`/parcours/${next}`)}
+                />
               </div>
             </>
           )}
 
-          <div className="duo">
-            <section className="panel">
-              <h2>Ton parcours</h2>
-              <p>Étoiles gagnées, sur 45 par chapitre</p>
-              {COURSE.map((chapter, c) => {
-                const won = LESSONS.filter((l) => l.chapter === c)
-                  .reduce((sum, l) => sum + (stars[l.index] ?? 0), 0);
-                return (
-                  <Bar
-                    key={chapter.name}
-                    gold
-                    label={`${c + 1}. ${chapter.name}`}
-                    size={won / (chapter.lessons.length * 3)}
-                    value={String(won)}
-                  />
-                );
-              })}
-            </section>
-            <section className="panel">
-              <h2>Tes records</h2>
-              <dl className="records">
-                <div>
-                  <dt>Meilleure vitesse</dt>
-                  <dd>{record ? `${record.speed} mots/min` : "—"}</dd>
-                  <dd>
-                    {record
-                      ? `leçon ${record.lesson === TARGETED ? "ciblée" : record.lesson + 1}, le ${dateText(record.date)}`
-                      : "termine un texte à 90 % de précision"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Plus longue série</dt>
-                  <dd>{plural(streak.best, "jour")}</dd>
-                  <dd>sans interruption</dd>
-                </div>
-                <div>
-                  <dt>Touches tapées</dt>
-                  <dd>{typedChars(all).toLocaleString("fr-FR")}</dd>
-                  <dd>depuis le début</dd>
-                </div>
-                <div>
-                  <dt>Leçons sans faute</dt>
-                  <dd>{new Set(all.filter((s) => s.accuracy === 100).map((s) => s.lesson)).size}</dd>
-                  <dd>à 100 % de précision</dd>
-                </div>
-              </dl>
-            </section>
+          <div className="tabs views" role="group" aria-label="Détail des statistiques">
+            {views.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === view}
+                aria-controls="detail"
+                onClick={() => setChosenView(id)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          {sessions.length > 0 && <SessionsTable key={`${period}-${example}`} sessions={sessions} heading="Leçon" nameOf={nameOf} />}
+          <div id="detail">
+            {view === "keys" && (
+              <div className="keys">
+                <KeysPanel physical={physical} weak={weak} />
+                <FingersPanel fingers={fingers} />
+              </div>
+            )}
+            {view === "activity" && <CalendarPanel days={calendar(all, now)} />}
+            {view === "sessions" && (
+              <SessionsTable
+                key={`${period}-${example}`}
+                sessions={sessions}
+                heading="Leçon"
+                nameOf={nameOf}
+              />
+            )}
+            {view === "course" && <CoursePanel stars={stars} />}
+            {view === "records" && <RecordsPanel sessions={all} now={now} />}
+          </div>
         </div>
       </section>
     </Page>

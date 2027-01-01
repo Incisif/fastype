@@ -6,16 +6,15 @@ import Keyboard, { KeyPaint } from "../Keyboard";
 import { percent } from "./format";
 
 // Une seule teinte : plus foncé, plus d'erreurs.
-const HEAT = ["#fcfbf7", "#ffe0d1", "#ffb693", "#f07a48", "#b83f12"];
+const HEAT = ["#f4f8fa", "#f9e4d6", "#efbd9a", "#da885e", "#98452f"];
 const heatStep = (rate: number) => [0.03, 0.06, 0.1, 0.15].filter((limit) => rate >= limit).length;
 
 interface Props {
   physical: KeyCounts;
   weak: ReturnType<typeof weakKeys>;
-  onDrill: () => void;
 }
 
-const KeysPanel = ({ physical, weak, onDrill }: Props) => {
+const KeysPanel = ({ physical, weak }: Props) => {
   const [hovered, setHovered] = useState<string | null>(null);
 
   const paint = useCallback(
@@ -23,7 +22,10 @@ const KeysPanel = ({ physical, weak, onDrill }: Props) => {
       const counts = physical[key];
       if (!counts) return fingerOf[key] === undefined ? {} : { className: "unused" };
       const step = heatStep(errorRate(counts));
-      return { style: { background: HEAT[step], color: step === 4 ? "#fff" : undefined } };
+      return {
+        style: { background: HEAT[step], color: step === 4 ? "#fff" : undefined },
+        className: step >= 3 ? "frequent" : undefined,
+      };
     },
     [physical]
   );
@@ -41,45 +43,22 @@ const KeysPanel = ({ physical, weak, onDrill }: Props) => {
   const worst = weak.map(({ char, rate }) => `${char}, ${percent(rate)}`).join(" ; ");
 
   return (
-    <section className="panel keys">
-      <div>
-        <h2>Tes touches</h2>
-        <p>Plus une touche est foncée, plus tu t'y trompes.</p>
-        <Keyboard
-          paint={paint}
-          onKeyHover={setHovered}
-          label={`Clavier des erreurs. Touches les plus ratées : ${worst || "aucune"}`}
-        />
-        <div className="scale" aria-hidden="true">
-          <span>moins de 3 %</span>
-          {HEAT.map((color) => (
-            <i key={color} style={{ background: color }} />
-          ))}
-          <span>15 % d'erreurs et plus</span>
-        </div>
-        <p className="keyinfo">{detail()}</p>
+    <section className="panel">
+      <h2>Tes touches</h2>
+      <p>Plus une touche est foncée, plus tu t'y trompes. À partir de 10 %, elle est soulignée.</p>
+      <Keyboard
+        paint={paint}
+        onKeyHover={setHovered}
+        label={`Clavier des erreurs. Touches les plus ratées : ${worst || "aucune"}`}
+      />
+      <div className="scale" aria-hidden="true">
+        <span>moins de 3 %</span>
+        {HEAT.map((color) => (
+          <i key={color} style={{ background: color }} />
+        ))}
+        <span>15 % d'erreurs et plus</span>
       </div>
-      <div>
-        <h2>À retravailler</h2>
-        {weak.length ? (
-          <>
-            <ol className="weak">
-              {weak.map(({ char, rate, finger }) => (
-                <li key={char}>
-                  <kbd>{char}</kbd>
-                  <span>{FINGER_NAMES[finger]}</span>
-                  <b>{percent(rate)}</b>
-                </li>
-              ))}
-            </ol>
-            <button type="button" className="go" onClick={onDrill}>
-              M'entraîner sur ces touches
-            </button>
-          </>
-        ) : (
-          <p>Rien à signaler : aucune touche ne te résiste sur cette période.</p>
-        )}
-      </div>
+      <p className="keyinfo">{detail()}</p>
     </section>
   );
 };

@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { CalendarDay } from "../../../features/parcours/stats";
-import { longDate, plural, practiceTime } from "./format";
+import { dateText, longDate, plural, practiceTime } from "./format";
 
-const WATER = ["#e6edf2", "#b5d6ec", "#6cadd9", "#2b78b5", "#144f82"];
+const WATER = ["#e4edf1", "#b9d8e2", "#7fb3c5", "#286681", "#20374a"];
+
+// Le nom du mois au-dessus de la première semaine qui commence dans ce mois.
+const monthsOf = (days: CalendarDay[]) => {
+  const mondays = days.filter((_, i) => i % 7 === 0);
+  return mondays.map(({ date }, i) => {
+    const month = dateText(date, { month: "short" });
+    const isNew = i > 0 && dateText(mondays[i - 1].date, { month: "short" }) !== month;
+    return { date, name: isNew ? month : "" };
+  });
+};
 
 const CalendarPanel = ({ days }: { days: CalendarDay[] }) => {
   const [hovered, setHovered] = useState<CalendarDay | null>(null);
@@ -14,6 +24,9 @@ const CalendarPanel = ({ days }: { days: CalendarDay[] }) => {
     <section className="panel">
       <h2>Ta régularité</h2>
       <p>Temps de frappe par jour, sur 12 semaines</p>
+      <div className="months" aria-hidden="true">
+        {monthsOf(days).map(({ date, name }) => <span key={date}>{name}</span>)}
+      </div>
       <div className="cal">
         <div className="days" aria-hidden="true">
           <span>lun.</span>
@@ -31,6 +44,13 @@ const CalendarPanel = ({ days }: { days: CalendarDay[] }) => {
             />
           ))}
         </div>
+      </div>
+      <div className="scale" aria-hidden="true">
+        <span>aucune séance</span>
+        {WATER.map((color) => (
+          <i key={color} style={{ background: color }} />
+        ))}
+        <span>12 minutes et plus</span>
       </div>
       <p className="keyinfo">
         {hovered ? describe(hovered) : `${plural(practised, "jour")} de pratique en 12 semaines.`}
