@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { APP_PAGE, PUBLIC_PAGES, renderMeta, renderSitemap } from './src/seo';
+import { APP_PAGE, PUBLIC_PAGES, renderMeta, renderSitemap } from './src/seo.ts';
 
 const MARK = '<!-- balises de la page : voir src/seo.ts -->';
 
@@ -46,4 +46,10 @@ const seo = (): Plugin => {
 
 export default defineConfig({
   plugins: [react(), seo()],
+  build: {
+    // Les navigateurs d'avant Vite 5 : le réglage d'origine écarte les vieux téléphones.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    // Le cache du .htaccess et le script de mise en ligne reconnaissent ces noms : 8 signes, 0-9 et a-f.
+    rolldownOptions: { output: { hashCharacters: 'hex' } },
+  },
 });
