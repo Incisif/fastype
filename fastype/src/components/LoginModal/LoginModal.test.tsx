@@ -104,6 +104,15 @@ test("inscription : contrôle le mot de passe, puis signale un email déjà pris
   expect(await screen.findByRole("alert")).toHaveTextContent("Un compte existe déjà avec cet email");
 });
 
+test("l'inscription dit ce qui est gardé, sans fermer la fenêtre", () => {
+  open();
+  expect(screen.queryByText("Tes données en détail")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Créer un compte" }));
+  const link = screen.getByText("Tes données en détail");
+  expect(link).toHaveAttribute("href", "/confidentialite");
+  expect(link).toHaveAttribute("target", "_blank");
+});
+
 test("le mot de passe peut être affiché", () => {
   open();
   fireEvent.click(screen.getByRole("button", { name: "Afficher le mot de passe" }));

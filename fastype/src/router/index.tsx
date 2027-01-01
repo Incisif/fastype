@@ -17,6 +17,7 @@ const Progress = React.lazy(() => import("../pages/Progress"));
 const Training = React.lazy(() => import("../pages/Training"));
 const About = React.lazy(() => import("../pages/About"));
 const Contact = React.lazy(() => import("../pages/Contact"));
+const Privacy = React.lazy(() => import("../pages/Privacy"));
 const Account = React.lazy(() => import("../pages/Account"));
 const NotFound = React.lazy(() => import("../pages/NotFound"));
 const Results = React.lazy(() => import("../pages/Results"));
@@ -54,6 +55,7 @@ const Router: React.FC = () => {
           />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/confidentialite" element={<Privacy />} />
           <Route
             path="/results"
             element={<ProtectedRoute component={Results} />}
