@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { BackArrow } from "./icons";
 
 interface Props {
-  title: string;
+  title: ReactNode;
   onBack: () => void;
   children?: ReactNode;
 }
