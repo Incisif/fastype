@@ -1,7 +1,7 @@
 // Le parcours : 8 chapitres de 15 leçons.
 // Une ligne : [touche affichée, nom, type, touches nouvelles, texte].
 // Règle : une leçon n'utilise que des touches déjà apprises (vérifié par lessons.test.ts).
-export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague";
+export type GameKind = "ballons" | "etoiles" | "memoire" | "course" | "chat" | "vague" | "pont";
 export type LessonKind = "touches" | "mots" | "phrase" | GameKind;
 type Row = [cap: string, name: string, kind: LessonKind, keys: string, text: string];
 
@@ -108,7 +108,7 @@ export const COURSE: Chapter[] = [
       ["Phrase", "Le clown et le kiwi", "phrase", "", "un clown mange un kiwi dans le wagon du fond, puis il chante"],
       ["Jeu", "La course", "course", "", "dans la brume du matin, un cerf traverse la prairie sans faire de bruit"],
       ["Phrase", "Toutes les lettres", "phrase", "", "voyez ce brave koala qui chante, danse le jazz et mange dix kiwis"],
-      ["Jeu", "Montgolfières", "ballons", "", "vent robot taxi wagon neige kiwi chocolat banane navire clown sandwich balcon voyage exemple"],
+      ["Jeu", "Le pont de bois", "pont", "", "bois loup cerf biche nid sac noix lac ours mousse sapin renard hibou castor tronc brume feuille racine sentier torrent chemin branche planche cascade rocher cabane chouette buisson champignon montagne ruisseau promenade"],
     ],
   },
   {

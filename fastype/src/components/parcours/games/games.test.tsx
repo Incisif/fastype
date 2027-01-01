@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { GameKind, LESSONS } from "../../../features/parcours/lessons";
 import { store } from "../../../store/store";
+import BridgeGame from "./BridgeGame";
 import CatGame from "./CatGame";
 import { GameProps } from "./gameInfo";
 import MemoryGame from "./MemoryGame";
@@ -199,5 +200,56 @@ describe("Avant la vague", () => {
     expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
     wait(2500);
     expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 15, count: 15, stars: 3, castle: 15 } });
+  });
+});
+
+describe("Le pont de bois", () => {
+  const word = (container: HTMLElement) => container.querySelector(".sign")?.textContent ?? "";
+  const typeWords = (container: HTMLElement, count: number) => {
+    for (let i = 0; i < count; i++) type(word(container));
+  };
+
+  test("quatorze mots sans faute font traverser au sec", () => {
+    const { container } = play(BridgeGame, "pont", "bois loup");
+    wait(60000);
+    expect(screen.getByText("0 / 14")).toBeInTheDocument();
+    typeWords(container, 14);
+    expect(word(container)).toContain("Le pont est fini");
+    wait(40000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ accuracy: 100, game: { hit: 14, count: 14, falls: 0, stars: 3 } });
+  });
+
+  test("une faute casse la dernière planche, une seule fois par lettre", () => {
+    const { container } = play(BridgeGame, "pont", "bois loup");
+    typeWords(container, 3);
+    expect(screen.getByText("3 / 14")).toBeInTheDocument();
+    type("???");
+    expect(screen.getByText("2 / 14")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Crac");
+  });
+
+  test("le hérisson vacille, un mot à temps le sauve", () => {
+    const { container } = play(BridgeGame, "pont", "bois loup");
+    type(word(container)[0]);
+    const rest = word(container).slice(1);
+    let waited = 0;
+    while (!screen.queryByText(/Vite, une planche/) && waited++ < 200) wait(100);
+    wait(1000);
+    type(rest);
+    expect(screen.getByRole("status")).toHaveTextContent("Ouf");
+    expect(screen.getByText("1 / 14")).toBeInTheDocument();
+  });
+
+  test("trois plongeons arrêtent la partie, pas la pause", () => {
+    play(BridgeGame, "pont", "bois loup");
+    type("?");
+    fireEvent.blur(screen.getByRole("textbox"));
+    wait(90000);
+    expect(onEnd).not.toHaveBeenCalled();
+    fireEvent.focus(screen.getByRole("textbox"));
+    wait(90000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onEnd.mock.calls[0][0]).toMatchObject({ game: { hit: 0, falls: 3, stars: 0 } });
   });
 });
