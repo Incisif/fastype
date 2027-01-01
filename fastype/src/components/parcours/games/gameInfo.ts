@@ -10,6 +10,7 @@ export const GAME_INFO: Record<GameKind, { title: string; rule: string; scene: n
   course: { title: "La course", rule: "Tape le texte pour pédaler. Arrive avant le lièvre !", scene: 2 },
   chat: { title: "À pas de chat", rule: "Chaque mot réveille un pigeon. Une faute fait foncer le chat !", scene: 6 },
   vague: { title: "Avant la vague", rule: "Tape chaque mot avant la vague. Une faute la fait avancer d'un coup !", scene: 4 },
+  pont: { title: "Le pont de bois", rule: "Chaque mot pose une planche devant le hérisson. Une faute en casse une !", scene: 3 },
 };
 
 export interface GameProps {

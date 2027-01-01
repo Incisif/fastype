@@ -38,6 +38,14 @@ const adviceFor = (index: number, result: LessonResult, stars: number) => {
       "Le chat repart avec une seule plume.",
     ][stars];
   }
+  if (result.game?.falls !== undefined) {
+    return [
+      "Trois plongeons, c'est trop. Va doucement\u00a0: une faute coûte une planche.",
+      "Traversée réussie\u00a0! Un plongeon de moins donne la deuxième étoile.",
+      "Un seul plongeon\u00a0! Reste au sec pour la troisième étoile.",
+      "Le hérisson arrive au sec.",
+    ][stars];
+  }
   if (result.game) {
     return [
       result.game.castle === undefined

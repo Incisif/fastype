@@ -47,6 +47,13 @@ export const GameIcon = ({ kind, open }: { kind: GameKind; open: boolean }) => {
           <path d="M21 33h6l-3 4z" fill={a} />
         </>
       )}
+      {kind === "pont" && (
+        <>
+          <path d="M8 42V12M24 42V12M40 42V12" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M8 15q8 8 16 0t16 0" stroke={a} strokeWidth="3" fill="none" />
+          <path d="M2 27h44v8H2z" fill={b} stroke={ink} strokeWidth="2.5" strokeLinejoin="round" />
+        </>
+      )}
       {kind === "vague" && (
         <>
           <path d="M3 40C3 18 16 6 30 8c9 1 14 8 13 14-3-5-9-6-12-2-4 6 2 14 14 15v5z" fill={a} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
